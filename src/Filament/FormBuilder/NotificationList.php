@@ -38,7 +38,7 @@ use VanOns\FilamentFormBuilder\Models\FormSubmission;
 use VanOns\FilamentFormBuilder\Models\FormSubmissionNotificationLog;
 
 /**
- * The e-mail notifications of a form as cards, each edited in a slide-over.
+ * The email notifications of a form as cards, each edited in a slide-over.
  */
 class NotificationList extends CardList
 {

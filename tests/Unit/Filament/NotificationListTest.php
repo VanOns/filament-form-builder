@@ -105,8 +105,8 @@ it('refuses an address that is none, a field that holds no address and no recipi
         ->errors()
         ->get('mountedActions.0.data.to');
 
-    expect($errors(['geen adres']))->toBe(['geen adres is not an e-mail address.'])
-        ->and($errors(['field:naam']))->toBe(['Remove Naam (not an e-mail field): that field mails nobody.'])
+    expect($errors(['geen adres']))->toBe(['geen adres is not an email address.'])
+        ->and($errors(['field:naam']))->toBe(['Remove Naam (not an email field): that field mails nobody.'])
         ->and($errors([]))->toBe(['Pick a field or type at least one address.']);
 });
 
@@ -114,7 +114,7 @@ it('marks a recipient field that mails nobody', function () {
     $form = notifiedForm([['id' => 'team', 'subject' => 'Nieuw', 'content' => '<p>Hoi</p>', 'to' => ['field:naam', 'field:weg']]]);
 
     editNotifications($form)
-        ->assertSee('Naam (not an e-mail field)')
+        ->assertSee('Naam (not an email field)')
         ->assertSee('weg (no longer exists)')
         ->assertSeeHtml('ffb-recipient-broken');
 });

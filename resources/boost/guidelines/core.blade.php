@@ -1,6 +1,6 @@
 ## Filament Form Builder v3 (`van-ons/filament-form-builder`)
 
-A Filament plugin in which editors build forms on a canvas (fields, widths, conditions, steps), set up e-mail notifications, what a visitor sees after sending, and integrations that pass submissions on; plus a Blade component that shows a form on the site and a route that stores what visitors send. Developers add form types with fields in code and field types of their own. Requires Filament 4.13+ or 5.8+ and Laravel 12 or 13. The service provider is auto-discovered. Still on v2? Use the `filament-form-builder-v3-upgrade` skill.
+A Filament plugin in which editors build forms on a canvas (fields, widths, conditions, steps), set up email notifications, what a visitor sees after sending, and integrations that pass submissions on; plus a Blade component that shows a form on the site and a route that stores what visitors send. Developers add form types with fields in code and field types of their own. Requires Filament 4.13+ or 5.8+ and Laravel 12 or 13. The service provider is auto-discovered. Still on v2? Use the `filament-form-builder-v3-upgrade` skill.
 
 ### Setup
 
@@ -27,7 +27,7 @@ return $panel->plugin(
 Publish tags: `filament-form-builder-migrations`, `filament-form-builder-config` (to `config/filament-form-builder.php`), `filament-form-builder-views`, `filament-form-builder-lang` and, for a v2 upgrade only, `filament-form-builder-upgrade-migrations`.
 
 What the app needs to run:
-- **A queue worker.** E-mail notifications (`SendFormNotificationJob`), integrations (`RunFormIntegrationJob`) and the export are queued; without a worker set `QUEUE_CONNECTION=sync`.
+- **A queue worker.** Email notifications (`SendFormNotificationJob`), integrations (`RunFormIntegrationJob`) and the export are queued; without a worker set `QUEUE_CONNECTION=sync`.
 - **The scheduler.** The package schedules `model:prune` for `FormSubmission` daily, which applies `retention_months`.
 - **`php artisan filament:assets` after every package update** (`filament:upgrade` does it).
 - **Policies.** The package has none, so everyone with panel access sees every form and submission. Register `Gate::policy(Form::class, ...)` and `Gate::policy(FormSubmission::class, ...)` in a service provider.
@@ -80,7 +80,7 @@ class VacancyApplication extends FormType
     {
         return [
             Fields\TextInputField::make('first_name')->label('First name')->required()->span(FieldWidth::HALF),
-            Fields\EmailField::make('email')->label('E-mail')->required()->span(FieldWidth::HALF),
+            Fields\EmailField::make('email')->label('Email')->required()->span(FieldWidth::HALF),
             Fields\TextInputField::make('vacancy')->hidden()->defaultFromQuery('vacancy'),
             Fields\RadioField::make('hours')->label('Hours')->options(['full' => 'Full-time', 'part' => 'Part-time']),
             Fields\StepField::make('motivation_step')->title('Motivation'),
@@ -111,7 +111,7 @@ class VacancyApplication extends FormType
 
 ### Integrations
 
-An integration extends `VanOns\FilamentFormBuilder\Classes\Integration` and is listed in the `integrations` config; `Integrations\WebhookIntegration` is built in. Statics: `label()`, `description()`, `icon()`, `schema()` (its settings; `secretInput()` stores encrypted), `fields()` (`MappedField::make($key, $label)`, with `->required()`, `->email()` for e-mail fields only or `->text()` for text with merge tags), `summary()`, `hasConditions()`, `isTestable()`. In `handle()`: `$this->formSubmission`, `setting()`, `secret()`, `mapped()` / `mapped(raw: true)`, `setResponse()`. An exception is retried (3 tries, after 10 and 60 seconds); `$this->fail($message)` fails for good. Settings cannot be named `id`, `class`, `enabled`, `mapping`, `conditions` or `conditionMatch`.
+An integration extends `VanOns\FilamentFormBuilder\Classes\Integration` and is listed in the `integrations` config; `Integrations\WebhookIntegration` is built in. Statics: `label()`, `description()`, `icon()`, `schema()` (its settings; `secretInput()` stores encrypted), `fields()` (`MappedField::make($key, $label)`, with `->required()`, `->email()` for email fields only or `->text()` for text with merge tags), `summary()`, `hasConditions()`, `isTestable()`. In `handle()`: `$this->formSubmission`, `setting()`, `secret()`, `mapped()` / `mapped(raw: true)`, `setResponse()`. An exception is retried (3 tries, after 10 and 60 seconds); `$this->fail($message)` fails for good. Settings cannot be named `id`, `class`, `enabled`, `mapping`, `conditions` or `conditionMatch`.
 
 ### Config (`config/filament-form-builder.php`)
 

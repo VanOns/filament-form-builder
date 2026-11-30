@@ -62,7 +62,7 @@ it('does not treat a placeholder a visitor typed as a placeholder', function () 
         ->toBe('Hoi {{ $form_title }}');
 });
 
-it('still replaces the placeholders in an e-mail notification', function () {
+it('still replaces the placeholders in an email notification', function () {
     $submission = placeholderSubmission(['naam' => 'Jesse', 'email' => 'jesse@example.test']);
 
     $notification = new EmailNotification($submission, [
@@ -79,7 +79,7 @@ it('still replaces the placeholders in an e-mail notification', function () {
         ->and($notification->receivers)->toBe(['jesse@example.test', 'info@example.test']);
 });
 
-it('strips a placeholder the e-mail cannot fill in', function () {
+it('strips a placeholder the email cannot fill in', function () {
     $submission = placeholderSubmission(['naam' => 'Jesse']);
 
     $notification = new EmailNotification($submission, [

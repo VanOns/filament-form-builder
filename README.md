@@ -79,12 +79,12 @@ config sets it for every panel.
 
 ### What the app needs to run
 
-- **A queue worker.** E-mail notifications, integrations and the export run as
+- **A queue worker.** Email notifications, integrations and the export run as
   queued jobs, so without one nothing goes out. An app without a worker sets
   `QUEUE_CONNECTION=sync`, which runs them during the request.
 - **The scheduler**, `php artisan schedule:run` every minute. Every night it
   deletes the submissions older than
-  [their form keeps them](docs/usage.md#how-long-submissions-are-kept); without
+  [their form keeps them](docs/usage/showing-answers.md#how-long-submissions-are-kept); without
   it they stay.
 - **`php artisan filament:assets`** after every update of the package, which
   `filament:upgrade` does, so forms on the site load the current script and
@@ -99,7 +99,7 @@ registers policies for them, see
 `<x-render-form :form="$form" />` shows a form on a page. An editor picks one,
 for instance in a page block, with `FormSelect::make('form_id')` from
 `VanOns\FilamentFormBuilder\Filament\Forms\Components`. See
-[Showing a form](docs/usage.md#showing-a-form) for its view, its route and its
+[Showing a form](docs/usage/showing-a-form.md) for its view, its route and its
 middleware.
 
 ### A front end in React, Vue or Inertia
@@ -109,7 +109,7 @@ of your own uses the same rules through `resources/js/conditions.js`: hand it
 `$form->getFieldConditions()` and the answers so far, and `hiddenKeys()` says
 which fields to hide, exactly as the server reads them. `resources/js/honeypot.js`
 sets the spam traps the server expects from `$form->getHoneypot()`. See
-[In a front end of your own](docs/usage.md#in-a-front-end-of-your-own) for the
+[In a front end of your own](docs/usage/conditional-fields.md#in-a-front-end-of-your-own) for the
 import alias and an Inertia example.
 
 ## Documentation

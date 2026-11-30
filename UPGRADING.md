@@ -47,7 +47,7 @@ Take a database backup first: it rewrites stored data and cannot be rolled back.
   `components/forms/contact-form` is gone and `components/fields/hidden-field` and `components/field-error`
   are new. The field views changed: a `div` wraps each field (a `fieldset` for choices) with a
   `label for` inside, errors sit inside that wrapper, and everything has an `ffb-*` class, see
-  [Styling forms on the site](docs/usage.md#styling-forms-on-the-site).
+  [Styling forms on the site](docs/usage/field-widths.md#styling-forms-on-the-site).
 * Integrations run from a `RunFormIntegrationJob` each, so they need a queue worker unless the queue is
   `sync`. See [Integrations](#integrations).
 * Let the queue run empty before v3 goes live: a notification mail v2 queued is shaped differently and
@@ -55,7 +55,7 @@ Take a database backup first: it rewrites stored data and cannot be rolled back.
 * Forms on the site set a honeypot, on by default. A view of your own for `<x-render-form>` adds
   `<x-filament-form-builder::honeypot :form="$form" />`, and a front end of your own (Inertia, React, Vue)
   has to send its two fields, or the server turns the form away; see
-  [In a front end of your own](docs/usage.md#in-a-front-end-of-your-own). `honeypot.enabled` turns it off,
+  [In a front end of your own](docs/usage/conditional-fields.md#in-a-front-end-of-your-own). `honeypot.enabled` turns it off,
   and `hasHoneypot()` for one form type.
 * A front end of your own only renders the field types it knows, while editors can pick every type, also the
   ones v3 adds: `step`, `date`, `consent` and `turnstile`. Keep those out of the palette with
@@ -92,8 +92,8 @@ Take a database backup first: it rewrites stored data and cannot be rolled back.
 |                                              | `styles`: the minimal stylesheet forms on the site load                               |
 |                                              | `submission_meta`: what a submission keeps about where it came from                   |
 |                                              | `retention_months`: how long submissions are kept                                     |
-|                                              | `validate_steps`: the server checks every step of a form before "Next", see [Checking a step on the server](docs/usage.md#checking-a-step-on-the-server) |
-|                                              | `honeypot`, `duplicate_seconds`: spam traps and double clicks, see [Spam](docs/usage.md#spam) |
+|                                              | `validate_steps`: the server checks every step of a form before "Next", see [Checking a step on the server](docs/usage/steps.md#checking-a-step-on-the-server) |
+|                                              | `honeypot`, `duplicate_seconds`: spam traps and double clicks, see [Spam](docs/usage/spam.md) |
 |                                              | `turnstile`: Cloudflare Turnstile, beside `recaptcha`; `fields` gains `turnstile`     |
 | `enable_export_action`: `false`              | `export_action`: `true`, or `->exportAction()` on the plugin per panel, see [Exporting submissions](docs/installation.md#exporting-submissions) |
 
@@ -101,7 +101,7 @@ Take a database backup first: it rewrites stored data and cannot be rolled back.
 
 A template extended `FormComponent` or `PlainForm`; a form type extends
 `VanOns\FilamentFormBuilder\Forms\FormType`, is registered under a name in `types`, and has its fields in
-code. See [Form types](docs/usage.md#form-types).
+code. See [Form types](docs/usage/form-types.md).
 
 * Replace `rules()`, `attributes()` and `placeholders()` with `fields()`, built with the field classes:
   `TextInputField::make('name')->label('Name')->required()->rules(['max:255'])`. A value `beforeStore()`
@@ -135,10 +135,10 @@ code. See [Form types](docs/usage.md#form-types).
 * A session that expired no longer ends in a 419 page: the visitor goes back to the form with the answers
   and `filament_form_builder_expired` in the session, so the app's own handling of a 419 is not reached for
   this route. A front end of your own has to show the message itself, see
-  [In a front end of your own](docs/usage.md#in-a-front-end-of-your-own). A request that asks for JSON
+  [In a front end of your own](docs/usage/conditional-fields.md#in-a-front-end-of-your-own). A request that asks for JSON
   keeps its 419.
 * `submitter_email` is gone from the submission, the table, the export and the placeholders. Use the
-  e-mail field's own key instead: its merge tag in a mail, `email` as a receiver.
+  email field's own key instead: its merge tag in a mail, `email` as a receiver.
 
 ### Fields
 
@@ -150,14 +150,14 @@ code. See [Form types](docs/usage.md#form-types).
 * `large` and `column_start` are gone. A field only has `column_span`, now in columns of a fixed
   12-column grid, limited to a quarter (3), a third (4), a half (6), two thirds (8), three quarters (9)
   or the full row (12). `columns()` on a template is gone with the config value, and the form wrapper no
-  longer carries `data-form-builder-columns`; see [Field widths](docs/usage.md#field-widths) for the CSS.
+  longer carries `data-form-builder-columns`; see [Field widths](docs/usage/field-widths.md) for the CSS.
 * `visibleWhenKey`, `visibleWhenType` and `visibleWhenValue` became a list of `conditions`
   (`key`, `operator`, `value`) with `conditionMatch` (`all` or `any`). `VisibilityType` is now
   `ConditionOperator` and `HasVisibility` is `HasConditions`.
 * On a field class, the static `label()` is `getTypeLabel()`, the protected `rules()` is `fieldRules()`,
   and `$keyPrefix` is gone. `label()` and `rules()` are now fluent setters.
 * The submissions tab of a form filters by rules instead of a select filter per choice field. A field
-  type offers its rules in `getFilterConstraints()`; see [Filtering submissions](docs/usage.md#filtering-submissions).
+  type offers its rules in `getFilterConstraints()`; see [Filtering submissions](docs/usage/filtering-submissions.md).
   Groups joined by or only show once Livewire's `payload.max_nesting_depth` is 13 or more; its default is 10.
 
 * A notification lists its recipients in `to`, an address or `field:key` for the answer of a field,
@@ -168,7 +168,7 @@ code. See [Form types](docs/usage.md#form-types).
 
 * The thank-you message takes merge tags, and `getNotificationMessage()` returns it with them filled in.
   A new form shows a thank-you message by default instead of redirecting, with a text to start from.
-* A form type's `settings()` show under the canvas instead of on a tab of their own, and the e-mail
+* A form type's `settings()` show under the canvas instead of on a tab of their own, and the email
   notifications share a Notifications tab with what happens after a submission.
 
 * What a form does after a submission is one list, `forms.submit_notifications`, like the notifications,
@@ -182,7 +182,7 @@ code. See [Form types](docs/usage.md#form-types).
 ### Integrations
 
 An integration is a card now, added by its type, with its own fields to map and conditions for when it
-runs; see [Integrations](docs/usage.md#integrations). A v2 integration keeps working, but:
+runs; see [Integrations](docs/usage/after-a-submission.md#integrations). A v2 integration keeps working, but:
 
 * An integration no longer runs during the visitor's request: each gets a `RunFormIntegrationJob` of its
   own, which only carries the id of its log.
@@ -214,7 +214,7 @@ or by hand, for each item in `forms.custom['fields']`:
 * Turn `column_span` into twelfths: on a 2-column form, 1 becomes 6 and 2 becomes 12. Replace
   `large: true` with 12.
 
-Placeholders and receivers in e-mail notifications and the query string lose the prefix too:
+Placeholders and receivers in email notifications and the query string lose the prefix too:
 `{{ $key_voornaam }}` becomes `{{ $voornaam }}`, which the editors then show as a merge tag. Submissions
 stored with v2 keep their `key_` keys unless converted, so
 their answers show under raw keys instead of labels. A v2 upload is a link inside `data` to a route that

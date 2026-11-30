@@ -44,7 +44,7 @@ it('shows per form how many came in, how many are new and what follows a submiss
 
     Livewire::test(ListForms::class)
         ->assertSee('1 new')
-        ->assertSeeHtml('title="1 e-mail"')
+        ->assertSeeHtml('title="1 email"')
         ->sortTable('submissions_count', 'desc')
         ->assertCanSeeTableRecords([$busy, $quiet], inOrder: true)
         ->sortTable('submissions_max_created_at')

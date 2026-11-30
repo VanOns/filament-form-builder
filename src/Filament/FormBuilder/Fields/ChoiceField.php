@@ -50,7 +50,7 @@ abstract class ChoiceField extends FormField
     }
 
     /**
-     * A choice whose every option is an e-mail address, such as the branch a
+     * A choice whose every option is an email address, such as the branch a
      * visitor picks, can be what a notification is sent to.
      */
     public function getEmailColumns(): array

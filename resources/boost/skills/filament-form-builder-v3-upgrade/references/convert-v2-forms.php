@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 /**
  * Converts what filament-form-builder v2 stored into what v3 reads: the canvas
- * fields, the template, the e-mail notifications and the `key_` prefix in
+ * fields, the template, the email notifications and the `key_` prefix in
  * placeholders, plus the answers and uploads of v2 submissions.
  *
  * Runs after the package's upgrade migration. Anything already in the v3 shape

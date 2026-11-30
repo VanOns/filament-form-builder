@@ -10,7 +10,7 @@ use VanOns\FilamentFormBuilder\Classes\EmailNotification;
 use VanOns\FilamentFormBuilder\Models\Form;
 
 /**
- * Recipients as chips: the form's e-mail fields to pick from, any other
+ * Recipients as chips: the form's email fields to pick from, any other
  * address to type.
  */
 class RecipientsInput extends Field

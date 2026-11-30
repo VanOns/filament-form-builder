@@ -369,7 +369,7 @@ class IntegrationList extends CardList
 
     /**
      * For a new integration: each field it asks for gets the form field of the
-     * same name, and an e-mail address the first field that holds one.
+     * same name, and an email address the first field that holds one.
      *
      * @param  class-string<Integration>  $class
      * @return array<string, string>

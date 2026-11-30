@@ -229,7 +229,7 @@ it('says where a field is still used before it is deleted', function () {
     [$voornaam, $bericht] = array_keys($page->get('data.custom.fields'));
     $canvas = collect($page->instance()->getSchema('form')->getFlatComponents(withHidden: true))->first(fn ($component): bool => $component instanceof FormCanvas);
 
-    expect($canvas->getKeyUsages($voornaam))->toBe(['the conditions of Bericht', 'the e-mail “Van Voornaam”', 'After submitting'])
+    expect($canvas->getKeyUsages($voornaam))->toBe(['the conditions of Bericht', 'the email “Van Voornaam”', 'After submitting'])
         ->and($canvas->getKeyUsages($bericht))->toBe([]);
 });
 

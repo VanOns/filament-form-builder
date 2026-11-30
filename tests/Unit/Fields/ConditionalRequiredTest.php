@@ -74,7 +74,7 @@ it('ignores a condition that names no field', function () {
     expect($field->hasConditions())->toBeFalse();
 });
 
-it('lets a conditional e-mail field stay empty while it is hidden', function () {
+it('lets a conditional email field stay empty while it is hidden', function () {
     $field = new EmailField([
         'key' => 'werkmail',
         'required' => true,

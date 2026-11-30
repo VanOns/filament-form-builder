@@ -17,7 +17,7 @@ v3 source in `vendor/van-ons/filament-form-builder` is the reference for anythin
 - the project has v2 field classes of its own (in the v2 `fields` config) without an obvious v3 field type;
 - a v2 template does something in `render()`, its own view or `modifyResourceDataUsing()` that v3 has no
   direct place for;
-- a notification sends to `submitter_email` and its form has no e-mail field (the conversion drops it);
+- a notification sends to `submitter_email` and its form has no email field (the conversion drops it);
 - uploads were stored on a disk the app no longer has.
 
 ## 1. Before changing anything
@@ -88,7 +88,7 @@ What it converts, per form still in the v2 shape:
   with `multiple`, `checkbox_list`), the key without `key_`, `visibleWhen*` to `conditions`, `column_span`
   and `large` to twelfths of the row; `column_start` is dropped, titles, text blocks and buttons fill the row;
 - `forms.template` from class to type name;
-- notifications: `receivers` to `to` (`field:key` for a field), `submitter_email` to the form's first e-mail
+- notifications: `receivers` to `to` (`field:key` for a field), `submitter_email` to the form's first email
   field, `{{ $key_x }}` to `{{ $x }}` in subject, content and sender name, and an id per notification;
 - the thank-you message and redirect query string: `{{ $key_x }}` to `{{ $x }}`;
 - submissions from before v3 (no `field_snapshot`): answers lose `key_`, and upload links in `data` move

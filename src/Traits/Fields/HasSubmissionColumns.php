@@ -105,7 +105,7 @@ trait HasSubmissionColumns
     }
 
     /**
-     * The columns that hold an e-mail address, which a notification can be
+     * The columns that hold an email address, which a notification can be
      * sent to.
      *
      * @return array<string, string> key => label

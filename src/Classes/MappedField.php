@@ -44,7 +44,7 @@ class MappedField
     }
 
     /**
-     * Only offers the fields that hold an e-mail address.
+     * Only offers the fields that hold an email address.
      */
     public function email(bool $condition = true): static
     {

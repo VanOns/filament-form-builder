@@ -43,7 +43,7 @@ export default function recipientsInputComponent({ state, isMultiple, fields }) 
             return value.startsWith('field:')
         },
 
-        // A field that is no e-mail field (any more) mails nobody.
+        // A field that is no email field (any more) mails nobody.
         isBroken(value) {
             return this.isField(value) && ! fields.some((field) => field.value === value)
         },
