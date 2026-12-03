@@ -1,4 +1,4 @@
-<p align="center" class="filament-hidden"><img src="https://raw.githubusercontent.com/VanOns/filament-form-builder/main/art/social-card.png" alt="Social card of Filament Form Builder"></p>
+<p align="center" class="filament-hidden"><img src="https://raw.githubusercontent.com/VanOns/filament-form-builder/release/v2/art/social-card.png" alt="Social card of Filament Form Builder"></p>
 
 # Filament Form Builder
 
@@ -12,7 +12,7 @@ Add a customizable form builder to your Filament admin panel.
 
 ## Quick start
 
-> For Filament version compatibility, see [Compatibility](https://github.com/VanOns/filament-form-builder/blob/main/docs/compatibility.md).
+> For Filament version compatibility, see [Compatibility](https://github.com/VanOns/filament-form-builder/blob/release/v2/docs/compatibility.md).
 
 ### Installation
 
