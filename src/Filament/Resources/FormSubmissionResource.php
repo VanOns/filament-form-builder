@@ -17,6 +17,7 @@ use VanOns\FilamentFormBuilder\Filament\Resources\FormSubmissionResource\Pages;
 use VanOns\FilamentFormBuilder\Filament\Tables\FormSubmissionColumns;
 use VanOns\FilamentFormBuilder\Filament\Tables\ReadStatus;
 use VanOns\FilamentFormBuilder\FilamentFormBuilderPlugin;
+use VanOns\FilamentFormBuilder\Models\Form;
 use VanOns\FilamentFormBuilder\Models\FormSubmission;
 
 class FormSubmissionResource extends Resource
@@ -74,9 +75,9 @@ class FormSubmissionResource extends Resource
                 TextColumn::make('form.title')
                     ->label(__('filament-form-builder::general.form_title'))
                     ->state(fn (FormSubmission $record): ?string => static::getSubmissionTitle($record) ?? $record->form?->title)
-                    ->description(fn (FormSubmission $record): ?string => static::getSubmissionTitle($record) !== null ? $record->form?->title : null)
+                    ->description(fn (FormSubmission $record): ?string => $record->form?->getType()->submissionDescription($record) ?: null)
                     ->sortable()
-                    ->searchable(),
+                    ->searchable(query: fn (Builder $query, string $search): Builder => static::searchSubmissions($query, $search)),
                 TextColumn::make('created_at')
                     ->label(__('filament-form-builder::general.created_at'))
                     ->sortable()
@@ -126,6 +127,35 @@ class FormSubmissionResource extends Resource
     public static function getSubmissionTitle(FormSubmission $record): ?string
     {
         return once(fn (): ?string => $record->form?->getType()->submissionTitle($record) ?: null);
+    }
+
+    /**
+     * Finds submissions by the title of their form, and by what the type of
+     * their form searches through.
+     *
+     * @param  Builder<FormSubmission>  $query
+     * @return Builder<FormSubmission>
+     */
+    public static function searchSubmissions(Builder $query, string $search): Builder
+    {
+        $query->whereHas('form', fn (Builder $form): Builder => $form->where('title', 'like', "%{$search}%"));
+
+        foreach (Form::query()->get() as $form) {
+            $matches = FormSubmission::query()->withoutGlobalScopes();
+            $form->getType()->searchSubmissions($matches, $search);
+
+            // A type that searches nothing would otherwise match every submission of its form.
+            if ($matches->getQuery()->wheres === []) {
+                continue;
+            }
+
+            $query->orWhere(function (Builder $query) use ($form, $matches): void {
+                $query->where('form_id', $form->getKey());
+                $query->getQuery()->addNestedWhereQuery($matches->getQuery());
+            });
+        }
+
+        return $query;
     }
 
     public static function getRelations(): array

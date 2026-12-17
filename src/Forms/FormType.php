@@ -3,9 +3,11 @@
 namespace VanOns\FilamentFormBuilder\Forms;
 
 use Filament\Schemas\Components\Component;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use VanOns\FilamentFormBuilder\Classes\StepSettings;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\Fields\FormField;
+use VanOns\FilamentFormBuilder\Filament\Tables\Filters\AnswerConstraints;
 use VanOns\FilamentFormBuilder\Models\Form;
 use VanOns\FilamentFormBuilder\Models\FormSubmission;
 use VanOns\FilamentFormBuilder\Traits\Forms\HasIntegrations;
@@ -160,6 +162,41 @@ class FormType
     public function submissionTitle(FormSubmission $submission): ?string
     {
         return null;
+    }
+
+    /**
+     * The line below the title of a submission in the overview of all
+     * submissions; by default the title of the form, when the submission has
+     * a title of its own. Return null for none.
+     */
+    public function submissionDescription(FormSubmission $submission): ?string
+    {
+        return filled($this->submissionTitle($submission)) ? $this->form->title : null;
+    }
+
+    /**
+     * The answers the search in the overview of all submissions looks through
+     * for this form, such as the ones its submission title is made of.
+     *
+     * @return array<int, string>
+     */
+    public function searchableKeys(): array
+    {
+        return [];
+    }
+
+    /**
+     * Adds what the search in the overview of all submissions finds for this
+     * form, each with orWhere; by default the answers in searchableKeys().
+     * Override it for a title made of more than the answers.
+     *
+     * @param  Builder<FormSubmission>  $query
+     */
+    public function searchSubmissions(Builder $query, string $search): void
+    {
+        foreach ($this->searchableKeys() as $key) {
+            $query->orWhere(AnswerConstraints::lowered($query, "data->{$key}"), 'like', '%' . mb_strtolower($search) . '%');
+        }
     }
 
     /**

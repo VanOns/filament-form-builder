@@ -35,7 +35,7 @@ class AnswerConstraints
     /**
      * MySQL compares a value inside JSON case-sensitively.
      *
-     * @param  Builder<Model>  $query
+     * @param  Builder<covariant Model>  $query
      */
     public static function lowered(Builder $query, string $column): ExpressionContract
     {

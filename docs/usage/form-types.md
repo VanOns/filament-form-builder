@@ -152,6 +152,38 @@ public function submissionTitle(FormSubmission $submission): ?string
 }
 ```
 
+`submissionDescription()` sets the line below the title. Return null to leave it
+out:
+
+```php
+public function submissionDescription(FormSubmission $submission): ?string
+{
+    return $submission->data['email'] ?? null;
+}
+```
+
+The search in the overview looks through the form's title. `searchableKeys()`
+adds answers to it, such as the ones the title is made of:
+
+```php
+public function searchableKeys(): array
+{
+    return ['first_name', 'last_name'];
+}
+```
+
+For a title made of more than the answers, override `searchSubmissions()` and
+add to the query with `orWhere`. It only searches the submissions of this form:
+
+```php
+public function searchSubmissions(Builder $query, string $search): void
+{
+    parent::searchSubmissions($query, $search);
+
+    $query->orWhereIn('data->vacancy_id', Vacancy::query()->whereLike('title', "%{$search}%")->pluck('id'));
+}
+```
+
 `rules()` gives rules by field key, added after the rules of the field itself.
 A field in code takes its own with `->rules()`; this is for a field an editor
 built on the canvas, and for a rule about more than one field:
