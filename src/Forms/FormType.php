@@ -154,6 +154,15 @@ class FormType
     }
 
     /**
+     * The title of a submission in the overview of all submissions, such as the
+     * name of the person who sent it; null shows the title of the form.
+     */
+    public function submissionTitle(FormSubmission $submission): ?string
+    {
+        return null;
+    }
+
+    /**
      * Runs for a visitor's submission, not for one a seeder or import creates.
      * Integrations call other systems, so they wait in the queue.
      */

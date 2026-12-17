@@ -73,6 +73,8 @@ class FormSubmissionResource extends Resource
                 ReadStatus::column(),
                 TextColumn::make('form.title')
                     ->label(__('filament-form-builder::general.form_title'))
+                    ->state(fn (FormSubmission $record): ?string => static::getSubmissionTitle($record) ?? $record->form?->title)
+                    ->description(fn (FormSubmission $record): ?string => static::getSubmissionTitle($record) !== null ? $record->form?->title : null)
                     ->sortable()
                     ->searchable(),
                 TextColumn::make('created_at')
@@ -116,6 +118,14 @@ class FormSubmissionResource extends Resource
                     FormSubmissionExporter::configureAction(Actions\ExportBulkAction::make()),
                 ]),
             ]);
+    }
+
+    /**
+     * The title the form type gives a submission, when it gives one.
+     */
+    public static function getSubmissionTitle(FormSubmission $record): ?string
+    {
+        return once(fn (): ?string => $record->form?->getType()->submissionTitle($record) ?: null);
     }
 
     public static function getRelations(): array

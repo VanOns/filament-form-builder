@@ -140,6 +140,18 @@ public function formatValues(array $values, FormSubmission $submission): array
 }
 ```
 
+In the overview of all submissions, each one is titled with the form's title.
+`submissionTitle()` gives a submission a title of its own, such as the name of
+the person who sent it; the form's title then shows below it. Return null to
+keep the form's title:
+
+```php
+public function submissionTitle(FormSubmission $submission): ?string
+{
+    return trim(($submission->data['first_name'] ?? '') . ' ' . ($submission->data['last_name'] ?? '')) ?: null;
+}
+```
+
 `rules()` gives rules by field key, added after the rules of the field itself.
 A field in code takes its own with `->rules()`; this is for a field an editor
 built on the canvas, and for a rule about more than one field:
