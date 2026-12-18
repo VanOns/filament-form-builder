@@ -154,7 +154,7 @@ class FormResource extends Resource
 
     public static function getGeneralSection(): Section
     {
-        $types = FormTypeHelper::options();
+        $types = FormTypeHelper::panelOptions();
         $fixedTypes = array_diff_key($types, [FormTypeHelper::CUSTOM => true]);
         $hasCustom = isset($types[FormTypeHelper::CUSTOM]);
         // Most forms are built on the canvas, so a type from code sits behind a switch.
@@ -181,7 +181,8 @@ class FormResource extends Resource
                     ->label(__('filament-form-builder::general.type'))
                     ->searchable()
                     ->selectablePlaceholder(false)
-                    ->options(fn (Get $get): array => $hasCustom && $isFixed($get) ? $fixedTypes : $types)
+                    ->options(fn (Get $get, ?FormModel $record): array => ($hasCustom && $isFixed($get) ? $fixedTypes : $types)
+                        + array_intersect_key(FormTypeHelper::options(), [(string) $record?->template => true]))
                     ->default($hasCustom ? FormTypeHelper::CUSTOM : null)
                     ->live()
                     ->visible($isFixed)
@@ -368,7 +369,7 @@ class FormResource extends Resource
                     ->formatStateUsing(fn (?string $state): ?string => FormTypeHelper::options()[$state] ?? $state)
                     ->label(__('filament-form-builder::general.type'))
                     // Most forms are built on the canvas; the type only tells something where there are others.
-                    ->visible(count(FormTypeHelper::options()) > 1)
+                    ->visible(count(FormTypeHelper::panelOptions()) > 1)
                     ->toggleable(),
                 ViewColumn::make('submissions_count')
                     ->label(__('filament-form-builder::general.submissions'))
@@ -400,7 +401,7 @@ class FormResource extends Resource
             ->filters([
                 SelectFilter::make('template')
                     ->label(__('filament-form-builder::general.type'))
-                    ->options(FormTypeHelper::options())
+                    ->options(FormTypeHelper::panelOptions())
                     ->multiple()
                     ->searchable(),
                 TrashedFilter::make(),
@@ -477,6 +478,7 @@ class FormResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->scopes('forCurrentScope')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);

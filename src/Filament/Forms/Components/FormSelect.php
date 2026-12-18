@@ -16,6 +16,6 @@ class FormSelect extends Select
 
         $this->label(trans_choice('filament-form-builder::general.models.form.label', 1));
         $this->searchable();
-        $this->options(fn (): array => Form::query()->orderBy('title')->pluck('title', 'id')->all());
+        $this->options(fn (): array => Form::query()->scopes('forCurrentScope')->orderBy('title')->pluck('title', 'id')->all());
     }
 }

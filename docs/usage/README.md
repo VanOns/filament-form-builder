@@ -27,3 +27,5 @@
 11. [File uploads](file-uploads.md)
 12. [Field widths](field-widths.md)
     1. [Styling forms on the site](field-widths.md#styling-forms-on-the-site)
+13. [Several sites](several-sites.md)
+    1. [Form types per panel](several-sites.md#form-types-per-panel)

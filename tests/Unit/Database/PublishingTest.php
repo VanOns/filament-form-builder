@@ -39,7 +39,7 @@ it('puts the upgrade migration after the create migrations, also when both are p
         '--tag' => ['filament-form-builder-migrations', 'filament-form-builder-upgrade-migrations'],
     ])->assertSuccessful();
 
-    expect(appMigrations())->toHaveCount(5)
+    expect(appMigrations())->toHaveCount(6)
         ->and(last(appMigrations()))->toEndWith('_upgrade_filament_form_builder_tables_to_v3.php');
 });
 
