@@ -178,6 +178,17 @@ class Form extends Model
         return $scope === null ? $query->whereNull($column) : $query->where($column, $scope);
     }
 
+    /**
+     * The scope of the current request; on the queue or in a command that is the main site, so use forScope() there.
+     *
+     * @param  Builder<Form>  $query
+     * @return Builder<Form>
+     */
+    public function scopeForCurrentScope(Builder $query): Builder
+    {
+        return $this->scopeForScope($query, FilamentFormBuilderPlugin::currentScope());
+    }
+
     public function getType(): FormType
     {
         return $this->formType ??= FormTypeHelper::make($this->template, $this) ?? new FormType($this);

@@ -3,7 +3,6 @@
 namespace VanOns\FilamentFormBuilder\Filament\Forms\Components;
 
 use Filament\Forms\Components\Select;
-use VanOns\FilamentFormBuilder\FilamentFormBuilderPlugin;
 use VanOns\FilamentFormBuilder\Models\Form;
 
 /**
@@ -17,6 +16,6 @@ class FormSelect extends Select
 
         $this->label(trans_choice('filament-form-builder::general.models.form.label', 1));
         $this->searchable();
-        $this->options(fn (): array => Form::query()->scopes(['forScope' => [FilamentFormBuilderPlugin::currentScope()]])->orderBy('title')->pluck('title', 'id')->all());
+        $this->options(fn (): array => Form::query()->scopes('forCurrentScope')->orderBy('title')->pluck('title', 'id')->all());
     }
 }

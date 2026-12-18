@@ -62,7 +62,8 @@ Existing forms keep `scope = null`, so after setup they belong to the main site.
 Apps that separated forms themselves usually have a global scope on `Form` and `FormSubmission`, a `Form::creating`
 hook that fills `scope`, and a `Filament::serving` callback that limits `config('filament-form-builder.types')` per
 panel. Replace them with the resolver and `->types()`, and remove the global scope class: it also filters queries
-the package now scopes itself, and it does nothing on the queue. Keep the app's own `scope` migration, and keep the
+the package now scopes itself, and it does nothing on the queue. Form pickers of the app's own that relied on the
+global scope need `->forCurrentScope()`. Keep the app's own `scope` migration, and keep the
 values stored in `scope`: the resolver must return those same values.
 
 ## Working with scoped forms in code
@@ -75,7 +76,11 @@ Form::create(['title' => 'Application', 'template' => 'application', 'scope' => 
 
 Form::query()->forScope('careers')->get();
 FormSubmission::query()->forScope(null)->get(); // the main site
+Form::query()->forCurrentScope()->get();          // the site of the current request, e.g. in a picker of your own
 ```
+
+- `forCurrentScope()` reads the site from the request. On the queue and in commands there is none, so it gives the main
+  site there: pass the scope to `forScope()` instead.
 
 - `forScope()` does nothing while scopes are off, so it is safe in code that runs in apps without scopes.
 - `FilamentFormBuilderPlugin::currentScope()` gives the scope of the current request.

@@ -145,6 +145,17 @@ class FormSubmission extends Model
     }
 
     /**
+     * The scope of the current request; on the queue or in a command that is the main site, so use forScope() there.
+     *
+     * @param  Builder<FormSubmission>  $query
+     * @return Builder<FormSubmission>
+     */
+    public function scopeForCurrentScope(Builder $query): Builder
+    {
+        return $this->scopeForScope($query, FilamentFormBuilderPlugin::currentScope());
+    }
+
+    /**
      * @return HasMany<FormSubmissionNotificationLog, $this>
      */
     public function notificationLogs(): HasMany

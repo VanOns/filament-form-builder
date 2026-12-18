@@ -131,6 +131,6 @@ An integration extends `VanOns\FilamentFormBuilder\Classes\Integration` and is l
 - Uploads are kept in the submission's `files` column on `uploads.disk` (`local`), served through signed links valid for `uploads.link_days`.
 - `validate_steps` only matters for forms in steps (`StepField`). A Precognition request to a type that does not validate steps gets a 403, and step checks have their own limit of 60 a minute per visitor.
 - OR groups in the submissions filter need `payload.max_nesting_depth` of 13 in `config/livewire.php` (default 10).
-- With scopes on, set `scope` yourself on a `Form` created in code (seeders): only the panel's create page fills it in. Query with `Form::query()->forScope($scope)` / `FormSubmission::query()->forScope($scope)`; do not add a global scope to the models.
+- With scopes on, set `scope` yourself on a `Form` created in code (seeders): only the panel's create page fills it in. Query with `Form::query()->forScope($scope)` / `FormSubmission::query()->forScope($scope)`, or `forCurrentScope()` in the panel (a form picker of your own); on the queue `forCurrentScope()` gives the main site. Do not add a global scope to the models.
 - `$form->getType()` gives the form type instance and `$form->getFields()` the fields. A submission keeps the raw answers in `data` (uploads in `files`); `$submission->getValues()` gives them as shown (choice labels, file links, after `formatValues()`), `getFormattedData()` as text without the empty ones.
 @endverbatim

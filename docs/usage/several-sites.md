@@ -21,7 +21,9 @@ offers those forms. A form made in a panel belongs to the site of that panel; th
 unique across all sites.
 
 A form created in code, such as in a seeder, gets no site by itself. Pass `scope` yourself, and query with
-`Form::query()->forScope('careers')` or `FormSubmission::query()->forScope('careers')`.
+`Form::query()->forScope('careers')` or `FormSubmission::query()->forScope('careers')`. In the panel,
+`Form::query()->forCurrentScope()` gives the forms of the panel's site, for a form picker of your own. On the queue or in
+a command there is no request to read the site from, so pass it to `forScope()` there.
 
 ## Form types per panel
 

@@ -55,7 +55,8 @@ it('only offers the forms of the scope to pick', function () {
     $select = collect(Livewire::test(PickFormPage::class)->instance()->form->getFlatComponents())
         ->first(fn ($component): bool => $component instanceof FormSelect);
 
-    expect($select->getOptions())->toBe([$careers->id => 'Sollicitatie']);
+    expect($select->getOptions())->toBe([$careers->id => 'Sollicitatie'])
+        ->and(Form::query()->forCurrentScope()->pluck('id')->all())->toBe([$careers->id]);
 });
 
 it('gives a form made in the panel its scope', function () {

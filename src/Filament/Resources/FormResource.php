@@ -478,7 +478,7 @@ class FormResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
-            ->scopes(['forScope' => [FilamentFormBuilderPlugin::currentScope()]])
+            ->scopes('forCurrentScope')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);
