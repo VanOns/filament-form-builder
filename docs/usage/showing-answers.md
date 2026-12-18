@@ -59,9 +59,18 @@ same form, also with the `k` and `j` keys.
 
 ### How long submissions are kept
 
-Submissions stay until someone deletes them, unless `retention_months` in the
+Submissions stay until someone deletes them, unless `retention_days` in the
 config is set: every night the ones older than that go, with their files and
 including trashed ones. A form can keep them shorter, longer or forever under
-"Keep submissions" in its details, and its Submissions tab says for how long.
+"Keep submissions" in its details: 28 days, a number of months, or any other
+number of days. Its Submissions tab says for how long. In code,
+`$form->getRetention()` gives how long a form keeps them, and its
+`retention_days` column holds its own.
+
+`retention_months`, in the config and on a form, is deprecated: set
+`retention_days` instead, which wins when both are set. The config key still
+works, and logs a deprecation to Laravel's
+[deprecations log](https://laravel.com/docs/logging#logging-deprecation-warnings).
+The month options in the panel stay.
 The package schedules `model:prune` for this, so the app's scheduler has to
 run; without it nothing is deleted.

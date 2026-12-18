@@ -73,11 +73,13 @@ class FormSubmission extends Model
      */
     public function prunable(): Builder
     {
+        $retentions = [];
         $formIds = [];
 
-        foreach (Form::withTrashed()->get(['id', 'retention_months']) as $form) {
-            if (($months = $form->getRetentionMonths()) !== null) {
-                $formIds[$months][] = $form->getKey();
+        foreach (Form::withTrashed()->get(['id', 'retention_days', 'retention_months']) as $form) {
+            if (($retention = $form->getRetention()) !== null) {
+                $retentions[$retention->getKey()] = $retention;
+                $formIds[$retention->getKey()][] = $form->getKey();
             }
         }
 
@@ -85,11 +87,11 @@ class FormSubmission extends Model
             return static::query()->whereKey([]);
         }
 
-        return static::query()->where(function (Builder $query) use ($formIds): void {
-            foreach ($formIds as $months => $ids) {
+        return static::query()->where(function (Builder $query) use ($retentions, $formIds): void {
+            foreach ($formIds as $key => $ids) {
                 $query->orWhere(fn (Builder $query) => $query
                     ->whereIn('form_id', $ids)
-                    ->where('created_at', '<', now()->subMonthsNoOverflow($months)));
+                    ->where('created_at', '<', $retentions[$key]->cutoff()));
             }
         });
     }
