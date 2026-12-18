@@ -1,0 +1,97 @@
+<?php
+
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Auth\User;
+use Illuminate\Http\Request;
+use Livewire\Livewire;
+use Tests\Fixtures\PickFormPage;
+use VanOns\FilamentFormBuilder\Filament\Forms\Components\FormSelect;
+use VanOns\FilamentFormBuilder\Filament\Resources\FormResource\Pages\CreateForm;
+use VanOns\FilamentFormBuilder\Filament\Resources\FormResource\Pages\ListForms;
+use VanOns\FilamentFormBuilder\Filament\Resources\FormSubmissionResource;
+use VanOns\FilamentFormBuilder\Filament\Resources\FormSubmissionResource\Pages\ListFormSubmissions;
+use VanOns\FilamentFormBuilder\FilamentFormBuilderPlugin;
+use VanOns\FilamentFormBuilder\Helpers\FormTypeHelper;
+use VanOns\FilamentFormBuilder\Models\Form;
+use VanOns\FilamentFormBuilder\Models\FormSubmission;
+
+beforeEach(function () {
+    $this->actingAs(User::forceCreate(['name' => 'Editor', 'email' => 'editor@example.test', 'password' => 'secret']));
+    FilamentFormBuilderPlugin::resolveScopeUsing(fn (Request $request): ?string => $request->getHost() === 'careers.test' ? 'careers' : null);
+    app()->instance('request', Request::create('https://careers.test/admin'));
+});
+
+afterEach(function () {
+    FilamentFormBuilderPlugin::resolveScopeUsing(null);
+});
+
+it('only lists the forms of the scope of the panel', function () {
+    $main = Form::create(['title' => 'Contact', 'template' => 'custom']);
+    $careers = Form::create(['title' => 'Sollicitatie', 'template' => 'custom', 'scope' => 'careers']);
+
+    Livewire::test(ListForms::class)
+        ->assertCanSeeTableRecords([$careers])
+        ->assertCanNotSeeTableRecords([$main]);
+});
+
+it('only lists, counts and exports the submissions of the forms of the scope', function () {
+    $main = FormSubmission::create(['form_id' => Form::create(['title' => 'Contact', 'template' => 'custom'])->id, 'data' => []]);
+    $deletedForm = Form::create(['title' => 'Oud', 'template' => 'custom', 'scope' => 'careers']);
+    $careers = FormSubmission::create(['form_id' => $deletedForm->id, 'data' => []]);
+    $deletedForm->delete();
+
+    Livewire::test(ListFormSubmissions::class)
+        ->assertCanSeeTableRecords([$careers])
+        ->assertCanNotSeeTableRecords([$main]);
+
+    expect(FormSubmissionResource::getNavigationBadge())->toBe('1')
+        ->and(FormSubmissionResource::getEloquentQuery()->pluck('id')->all())->toBe([$careers->id]);
+});
+
+it('only offers the forms of the scope to pick', function () {
+    Form::create(['title' => 'Contact', 'template' => 'custom']);
+    $careers = Form::create(['title' => 'Sollicitatie', 'template' => 'custom', 'scope' => 'careers']);
+
+    $select = collect(Livewire::test(PickFormPage::class)->instance()->form->getFlatComponents())
+        ->first(fn ($component): bool => $component instanceof FormSelect);
+
+    expect($select->getOptions())->toBe([$careers->id => 'Sollicitatie']);
+});
+
+it('gives a form made in the panel its scope', function () {
+    Livewire::test(CreateForm::class)
+        ->fillForm(['title' => 'Sollicitatie', 'submit_notifications.default.content' => '<p>Bedankt!</p>'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Form::sole()->scope)->toBe('careers');
+});
+
+it('only offers the types of the panel, and the one a form already has', function () {
+    Filament::getDefaultPanel()->getPlugin('filament-form-builder')->types(['custom']);
+
+    expect(array_keys(FormTypeHelper::panelOptions()))->toBe(['custom'])
+        ->and(array_keys(FormTypeHelper::panelOptions('contact')))->toBe(['custom', 'contact']);
+
+    Filament::getDefaultPanel()->getPlugin('filament-form-builder')->types(null);
+
+    expect(array_keys(FormTypeHelper::panelOptions()))->toBe(array_keys(FormTypeHelper::options()));
+});
+
+it('works without the scope column when scopes are off', function () {
+    FilamentFormBuilderPlugin::resolveScopeUsing(null);
+    (require __DIR__ . '/../../../database/migrations/2026_12_17_000000_add_scope_to_forms_table.php')->down();
+
+    $form = Form::create(['title' => 'Contact', 'template' => 'custom']);
+    FormSubmission::create(['form_id' => $form->id, 'data' => []]);
+
+    Livewire::test(ListForms::class)->assertCanSeeTableRecords([$form]);
+
+    Livewire::test(CreateForm::class)
+        ->fillForm(['title' => 'Nieuwsbrief', 'submit_notifications.default.content' => '<p>Bedankt!</p>'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(FormSubmissionResource::getEloquentQuery()->count())->toBe(1)
+        ->and(Form::query()->forScope('careers')->count())->toBe(2);
+});

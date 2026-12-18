@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -25,6 +26,7 @@ use VanOns\FilamentFormBuilder\Events\FormSubmission\FormSubmissionRestored;
 use VanOns\FilamentFormBuilder\Events\FormSubmission\FormSubmissionUpdated;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\Fields\ChoiceField;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\Fields\FormField;
+use VanOns\FilamentFormBuilder\FilamentFormBuilderPlugin;
 use VanOns\FilamentFormBuilder\Helpers\FieldTypeHelper;
 
 /**
@@ -125,6 +127,21 @@ class FormSubmission extends Model
     public function form(): BelongsTo
     {
         return $this->belongsTo(Form::class);
+    }
+
+    /**
+     * The submissions of the forms of a scope, also of deleted forms. Does nothing when scopes are off.
+     *
+     * @param  Builder<FormSubmission>  $query
+     * @return Builder<FormSubmission>
+     */
+    public function scopeForScope(Builder $query, ?string $scope): Builder
+    {
+        if (! FilamentFormBuilderPlugin::scopesEnabled()) {
+            return $query;
+        }
+
+        return $query->whereHas('form', fn (Builder $form): Builder => $form->withoutGlobalScope(SoftDeletingScope::class)->scopes(['forScope' => [$scope]]));
     }
 
     /**
