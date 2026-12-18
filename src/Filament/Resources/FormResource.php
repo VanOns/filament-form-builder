@@ -137,9 +137,22 @@ class FormResource extends Resource
                 Select::make('retention')
                     ->label(__('filament-form-builder::general.retention.label'))
                     ->placeholder(__('filament-form-builder::general.retention.default', ['retention' => static::describeRetention(Retention::fromConfig())]))
-                    ->formatStateUsing(fn (?FormModel $record): ?string => $record?->retention)
+                    ->formatStateUsing(fn (?FormModel $record): ?string => static::isOtherRetention($record) ? 'other' : $record?->retention)
                     ->options(fn (?FormModel $record): array => static::getRetentionOptions($record))
+                    ->live()
+                    ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => $state === 'other'
+                        ? Retention::days((int) $get('retention_other_days'))->getKey()
+                        : $state)
                     ->helperText(__('filament-form-builder::general.retention.helper')),
+                TextInput::make('retention_other_days')
+                    ->label(__('filament-form-builder::general.retention.other_days'))
+                    ->integer()
+                    ->minValue(1)
+                    ->maxValue(65535)
+                    ->required()
+                    ->formatStateUsing(fn (?FormModel $record): ?int => $record?->retention_days ?: null)
+                    ->visible(fn (Get $get): bool => $get('retention') === 'other')
+                    ->dehydrated(false),
                 Group::make(function (Get $get, ?FormModel $record): array {
                     $type = static::getFormType($get, $record);
 
@@ -523,22 +536,42 @@ class FormResource extends Resource
     }
 
     /**
-     * The retentions an editor can pick, with the one the form has when it is not among them.
+     * @return list<Retention>
+     */
+    public static function getRetentionPresets(): array
+    {
+        return [Retention::days(28), ...array_map(Retention::months(...), [1, 3, 6, 12, 24])];
+    }
+
+    /**
+     * The retentions an editor can pick: the presets, the form's own in months when it is
+     * not among them, and any other number of days.
      *
      * @return array<string, string>
      */
     public static function getRetentionOptions(?FormModel $record = null): array
     {
-        $retentions = collect([Retention::days(28), ...array_map(Retention::months(...), [1, 3, 6, 12, 24])]);
+        $retentions = collect(static::getRetentionPresets());
 
-        if (filled($key = $record?->retention) && $key !== 'forever' && ! $retentions->contains(fn (Retention $retention): bool => $retention->getKey() === $key)) {
-            $retentions->push(Retention::fromKey($key));
+        if (str_starts_with((string) $record?->retention, 'months:') && ! static::isPresetRetention($record->retention)) {
+            $retentions->push(Retention::fromKey($record->retention));
         }
 
         return $retentions
             ->mapWithKeys(fn (Retention $retention): array => [$retention->getKey() => $retention->getLabel()])
+            ->put('other', __('filament-form-builder::general.retention.other'))
             ->put('forever', Str::ucfirst(static::describeRetention(null)))
             ->all();
+    }
+
+    public static function isOtherRetention(?FormModel $record): bool
+    {
+        return str_starts_with((string) $record?->retention, 'days:') && ! static::isPresetRetention($record->retention);
+    }
+
+    protected static function isPresetRetention(string $key): bool
+    {
+        return collect(static::getRetentionPresets())->contains(fn (Retention $retention): bool => $retention->getKey() === $key);
     }
 
     public static function hasSubmitNotifications(Get $get): bool

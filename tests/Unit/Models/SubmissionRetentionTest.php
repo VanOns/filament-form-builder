@@ -113,6 +113,14 @@ it('lets an editor pick the retention, and says it with the submissions', functi
 
     Livewire::test(EditForm::class, ['record' => $form->getRouteKey()])
         ->assertFormSet(['retention' => 'days:28'])
+        ->fillForm(['retention' => 'other', 'retention_other_days' => 42])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($form->fresh()->retention_days)->toBe(42);
+
+    Livewire::test(EditForm::class, ['record' => $form->getRouteKey()])
+        ->assertFormSet(['retention' => 'other', 'retention_other_days' => 42])
         ->fillForm(['retention' => 'forever'])
         ->call('save')
         ->assertHasNoFormErrors();

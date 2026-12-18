@@ -11,6 +11,8 @@ use VanOns\FilamentFormBuilder\Enums\RetentionUnit;
  */
 class Retention
 {
+    protected static bool $hasWarnedAboutMonths = false;
+
     public function __construct(
         public readonly int $amount,
         public readonly RetentionUnit $unit,
@@ -41,7 +43,15 @@ class Retention
 
     public static function fromConfig(): ?self
     {
-        return self::from(config('filament-form-builder.retention_days'), config('filament-form-builder.retention_months'));
+        $months = config('filament-form-builder.retention_months');
+
+        if (filled($months) && ! self::$hasWarnedAboutMonths) {
+            self::$hasWarnedAboutMonths = true;
+
+            trigger_error('The filament-form-builder.retention_months config is deprecated, set retention_days instead.', E_USER_DEPRECATED);
+        }
+
+        return self::from(config('filament-form-builder.retention_days'), $months);
     }
 
     /**

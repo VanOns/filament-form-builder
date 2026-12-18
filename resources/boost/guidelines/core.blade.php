@@ -28,7 +28,7 @@ Publish tags: `filament-form-builder-migrations`, `filament-form-builder-config`
 
 What the app needs to run:
 - **A queue worker.** Email notifications (`SendFormNotificationJob`), integrations (`RunFormIntegrationJob`) and the export are queued; without a worker set `QUEUE_CONNECTION=sync`.
-- **The scheduler.** The package schedules `model:prune` for `FormSubmission` daily, which applies `retention_days` or `retention_months` (days win when both are set; a form can set its own).
+- **The scheduler.** The package schedules `model:prune` for `FormSubmission` daily, which applies `retention_days` (a form can set its own; `retention_months` is deprecated).
 - **`php artisan filament:assets` after every package update** (`filament:upgrade` does it).
 - **Policies.** The package has none, so everyone with panel access sees every form and submission. Register `Gate::policy(Form::class, ...)` and `Gate::policy(FormSubmission::class, ...)` in a service provider.
 - **For the export:** database notifications on the panel (`->databaseNotifications()`) and the `notifications`, `exports` and `job_batches` tables (`php artisan make:notifications-table`, `php artisan vendor:publish --tag=filament-actions-migrations`).
@@ -115,7 +115,7 @@ An integration extends `VanOns\FilamentFormBuilder\Classes\Integration` and is l
 
 ### Config (`config/filament-form-builder.php`)
 
-`types`, `fields`, `integrations`, `webhook.allow_private_network`, `layout` (`flexible`, `two_columns`, `full_width`), `field_conditions`, `email_notifications`, `validate_steps` (server check of each step through Precognition before "Next", for every type; a type overrides with `validatesSteps()`), `redirect_query`, `styles`, `form_middleware`, `rate_limit_per_hour`, `max_length.text` / `textarea`, `submission_meta` (`ip`: `false`, `'anonymized'` or `'full'`), `retention_days` / `retention_months`, `uploads.disk` / `max_size` / `extensions` / `link_days` / `attach_max_size` / `middleware`, `honeypot.enabled` / `field` / `min_seconds`, `duplicate_seconds`, `recaptcha` and `turnstile` (env `RECAPTCHA_ENABLED`/`_KEY`/`_SECRET`, `TURNSTILE_ENABLED`/`_KEY`/`_SECRET`), `navigation_group`, `without_fields`, `export_action`.
+`types`, `fields`, `integrations`, `webhook.allow_private_network`, `layout` (`flexible`, `two_columns`, `full_width`), `field_conditions`, `email_notifications`, `validate_steps` (server check of each step through Precognition before "Next", for every type; a type overrides with `validatesSteps()`), `redirect_query`, `styles`, `form_middleware`, `rate_limit_per_hour`, `max_length.text` / `textarea`, `submission_meta` (`ip`: `false`, `'anonymized'` or `'full'`), `retention_days` (`retention_months` is deprecated), `uploads.disk` / `max_size` / `extensions` / `link_days` / `attach_max_size` / `middleware`, `honeypot.enabled` / `field` / `min_seconds`, `duplicate_seconds`, `recaptcha` and `turnstile` (env `RECAPTCHA_ENABLED`/`_KEY`/`_SECRET`, `TURNSTILE_ENABLED`/`_KEY`/`_SECRET`), `navigation_group`, `without_fields`, `export_action`.
 
 ### Conventions and gotchas
 

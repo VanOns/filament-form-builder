@@ -441,6 +441,8 @@ return [
         'days' => '{1} :count dag|[0,*] :count dagen',
         'months' => '{1} :count maand|[0,*] :count maanden',
         'forever' => 'altijd',
+        'other' => 'Ander aantal dagen',
+        'other_days' => 'Aantal dagen',
         'helper' => 'Oudere inzendingen worden verwijderd, met hun bestanden.',
         'description' => 'Inzendingen worden na :retention automatisch verwijderd.',
     ],

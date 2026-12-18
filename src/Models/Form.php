@@ -43,7 +43,7 @@ use VanOns\FilamentFormBuilder\Helpers\FormTypeHelper;
  * @property array<int, mixed>|null $integrations
  * @property array<string, mixed> $settings
  * @property int|null $retention_days 0 keeps the submissions, null follows retention_months
- * @property int|null $retention_months 0 keeps the submissions, null follows the config when retention_days is null too
+ * @property int|null $retention_months 0 keeps the submissions, null follows the config when retention_days is null too; deprecated outside the panel's month options, set retention_days
  * @property string|null $retention a Retention key, "forever", or null to follow the config
  * @property array<int, array<string, mixed>>|null $submit_notifications
  * @property Carbon|null $created_at
