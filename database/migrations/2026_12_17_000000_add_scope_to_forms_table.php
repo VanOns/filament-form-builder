@@ -18,8 +18,12 @@ return new class () extends Migration {
 
     public function down(): void
     {
+        // Apart, as MySQL runs the column drop first, which takes the index with it.
         Schema::table('forms', function (Blueprint $table) {
             $table->dropIndex(['scope']);
+        });
+
+        Schema::table('forms', function (Blueprint $table) {
             $table->dropColumn('scope');
         });
     }

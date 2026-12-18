@@ -3,6 +3,7 @@
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Fixtures\PickFormPage;
 use VanOns\FilamentFormBuilder\Filament\Forms\Components\FormSelect;
@@ -79,20 +80,21 @@ it('only offers the types of the panel, and the one a form already has', functio
     expect(array_keys(FormTypeHelper::panelOptions()))->toBe(array_keys(FormTypeHelper::options()));
 });
 
-it('works without the scope column when scopes are off', function () {
+it('leaves the scope column alone when scopes are off', function () {
     FilamentFormBuilderPlugin::resolveScopeUsing(null);
-    (require __DIR__ . '/../../../database/migrations/2026_12_17_000000_add_scope_to_forms_table.php')->down();
+    DB::enableQueryLog();
 
     $form = Form::create(['title' => 'Contact', 'template' => 'custom']);
     FormSubmission::create(['form_id' => $form->id, 'data' => []]);
 
     Livewire::test(ListForms::class)->assertCanSeeTableRecords([$form]);
+    Livewire::test(ListFormSubmissions::class);
 
     Livewire::test(CreateForm::class)
         ->fillForm(['title' => 'Nieuwsbrief', 'submit_notifications.default.content' => '<p>Bedankt!</p>'])
         ->call('create')
         ->assertHasNoFormErrors();
 
-    expect(FormSubmissionResource::getEloquentQuery()->count())->toBe(1)
-        ->and(Form::query()->forScope('careers')->count())->toBe(2);
+    expect(Form::query()->forScope('careers')->count())->toBe(2)
+        ->and(collect(DB::getQueryLog())->pluck('query')->filter(fn (string $query): bool => preg_match('/[`"\'.]scope[`"\']/', $query) === 1))->toBeEmpty();
 });
