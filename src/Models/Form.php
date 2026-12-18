@@ -4,6 +4,7 @@ namespace VanOns\FilamentFormBuilder\Models;
 
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -14,8 +15,10 @@ use VanOns\FilamentFormBuilder\Classes\EmailNotification;
 use VanOns\FilamentFormBuilder\Classes\Honeypot;
 use VanOns\FilamentFormBuilder\Classes\Integration;
 use VanOns\FilamentFormBuilder\Classes\MergeTags;
+use VanOns\FilamentFormBuilder\Classes\Retention;
 use VanOns\FilamentFormBuilder\Classes\SubmissionPlaceholders;
 use VanOns\FilamentFormBuilder\Classes\SubmitNotification;
+use VanOns\FilamentFormBuilder\Enums\RetentionUnit;
 use VanOns\FilamentFormBuilder\Events\Form\FormCreated;
 use VanOns\FilamentFormBuilder\Events\Form\FormDeleted;
 use VanOns\FilamentFormBuilder\Events\Form\FormForceDeleted;
@@ -39,7 +42,9 @@ use VanOns\FilamentFormBuilder\Helpers\FormTypeHelper;
  * @property array<int, mixed> $notifications
  * @property array<int, mixed>|null $integrations
  * @property array<string, mixed> $settings
- * @property int|null $retention_months 0 keeps the submissions, null follows the config
+ * @property int|null $retention_days 0 keeps the submissions, null follows retention_months
+ * @property int|null $retention_months 0 keeps the submissions, null follows the config when retention_days is null too
+ * @property string|null $retention a Retention key, "forever", or null to follow the config
  * @property array<int, array<string, mixed>>|null $submit_notifications
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -82,6 +87,7 @@ class Form extends Model
             'integrations' => 'array',
             'settings' => 'array',
             'submit_notifications' => 'array',
+            'retention_days' => 'integer',
             'retention_months' => 'integer',
         ];
     }
@@ -108,13 +114,54 @@ class Form extends Model
     }
 
     /**
-     * How many months its submissions are kept, or null to keep them.
+     * How long its submissions are kept, or null to keep them: its own retention, else the config's.
+     */
+    public function getRetention(): ?Retention
+    {
+        if ($this->hasOwnRetention()) {
+            return Retention::from($this->retention_days, $this->retention_months);
+        }
+
+        return Retention::fromConfig();
+    }
+
+    public function hasOwnRetention(): bool
+    {
+        return $this->retention_days !== null || $this->retention_months !== null;
+    }
+
+    /**
+     * @deprecated Use getRetention(), which also knows a retention in days.
      */
     public function getRetentionMonths(): ?int
     {
-        $months = $this->retention_months ?? config('filament-form-builder.retention_months');
+        $retention = $this->getRetention();
 
-        return filled($months) && (int) $months > 0 ? (int) $months : null;
+        return $retention?->unit === RetentionUnit::Months ? $retention->amount : null;
+    }
+
+    /**
+     * Its own retention in one value, as the "Keep submissions" select holds it.
+     */
+    protected function retention(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => $this->hasOwnRetention()
+                ? Retention::from($this->retention_days, $this->retention_months)?->getKey() ?? 'forever'
+                : null,
+            set: function (?string $value): array {
+                $retention = filled($value) && $value !== 'forever' ? Retention::fromKey($value) : null;
+
+                return [
+                    'retention_days' => $retention?->unit === RetentionUnit::Days ? $retention->amount : null,
+                    'retention_months' => match (true) {
+                        $retention?->unit === RetentionUnit::Months => $retention->amount,
+                        $value === 'forever' => 0,
+                        default => null,
+                    },
+                ];
+            },
+        );
     }
 
     /**

@@ -75,8 +75,10 @@ return [
         'ip' => false,
     ],
 
-    // Months a submission is kept, with its files, unless its form says otherwise;
-    // null keeps them. Deleted each night, so the scheduler has to run.
+    // How long a submission is kept, with its files, unless its form says otherwise:
+    // in days or in months, days winning when both are set; null keeps them.
+    // Deleted each night, so the scheduler has to run.
+    'retention_days' => null,
     'retention_months' => null,
 
     'uploads' => [

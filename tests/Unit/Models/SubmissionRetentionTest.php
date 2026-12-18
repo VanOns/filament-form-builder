@@ -12,9 +12,9 @@ use VanOns\FilamentFormBuilder\FilamentFormBuilderProvider;
 use VanOns\FilamentFormBuilder\Models\Form;
 use VanOns\FilamentFormBuilder\Models\FormSubmission;
 
-function keptForm(string $title, ?int $retention = null): Form
+function keptForm(string $title, ?int $months = null, ?int $days = null): Form
 {
-    return Form::create(['title' => $title, 'template' => 'custom', 'retention_months' => $retention, 'submit_notifications' => [['type' => 'content', 'content' => '<p>Bedankt!</p>']]]);
+    return Form::create(['title' => $title, 'template' => 'custom', 'retention_months' => $months, 'retention_days' => $days, 'submit_notifications' => [['type' => 'content', 'content' => '<p>Bedankt!</p>']]]);
 }
 
 function submittedMonthsAgo(Form $form, int $months, array $attributes = []): FormSubmission
@@ -66,6 +66,23 @@ it('lets a form keep its submissions shorter, longer or forever', function () {
     expect(prunedAndLeft())->toBe(['Standaard 2', 'Offerte 2', 'Offerte 13', 'Archief 2', 'Archief 13']);
 });
 
+it('keeps submissions a number of days, before the months of the config', function () {
+    config(['filament-form-builder.retention_months' => 12]);
+    $form = keptForm('Sollicitatie', days: 28);
+
+    foreach ([27, 29] as $days) {
+        FormSubmission::create(['form_id' => $form->id, 'data' => ['naam' => "Sollicitatie {$days}"]])
+            ->forceFill(['created_at' => now()->subDays($days)])
+            ->saveQuietly();
+    }
+
+    expect(prunedAndLeft())->toBe(['Sollicitatie 27']);
+
+    config(['filament-form-builder.retention_days' => 28]);
+
+    expect(keptForm('Contact')->getRetention()?->getKey())->toBe('days:28');
+});
+
 it('prunes every night', function () {
     $schedule = new Schedule();
     app()->instance(Schedule::class, $schedule);
@@ -84,13 +101,21 @@ it('lets an editor pick the retention, and says it with the submissions', functi
     $form = keptForm('Sollicitatie');
 
     Livewire::test(EditForm::class, ['record' => $form->getRouteKey()])
-        ->assertFormFieldExists('retention_months', fn (Select $field): bool => $field->getPlaceholder() === 'Default (12 months)' && $field->getOptions()[0] === 'Forever')
-        ->fillForm(['retention_months' => 6])
+        ->assertFormFieldExists('retention', fn (Select $field): bool => $field->getPlaceholder() === 'Default (12 months)' && $field->getOptions()['forever'] === 'Forever' && $field->getOptions()['days:28'] === '28 days')
+        ->fillForm(['retention' => 'days:28'])
         ->call('save')
         ->assertHasNoFormErrors();
 
-    expect($form->fresh()->retention_months)->toBe(6);
+    expect($form->fresh()->only(['retention_days', 'retention_months']))->toBe(['retention_days' => 28, 'retention_months' => null]);
 
     Livewire::test(FormSubmissionsRelationManager::class, ['ownerRecord' => $form->fresh(), 'pageClass' => EditForm::class])
-        ->assertSee('Submissions are deleted automatically after 6 months.');
+        ->assertSee('Submissions are deleted automatically after 28 days.');
+
+    Livewire::test(EditForm::class, ['record' => $form->getRouteKey()])
+        ->assertFormSet(['retention' => 'days:28'])
+        ->fillForm(['retention' => 'forever'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($form->fresh()->only(['retention_days', 'retention_months']))->toBe(['retention_days' => null, 'retention_months' => 0]);
 });

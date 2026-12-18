@@ -59,9 +59,12 @@ same form, also with the `k` and `j` keys.
 
 ### How long submissions are kept
 
-Submissions stay until someone deletes them, unless `retention_months` in the
-config is set: every night the ones older than that go, with their files and
-including trashed ones. A form can keep them shorter, longer or forever under
-"Keep submissions" in its details, and its Submissions tab says for how long.
+Submissions stay until someone deletes them, unless `retention_days` or
+`retention_months` in the config is set (days win when both are): every night
+the ones older than that go, with their files and including trashed ones. A form
+can keep them shorter, longer or forever under "Keep submissions" in its
+details, in days or in months, and its Submissions tab says for how long. In
+code, `$form->getRetention()` gives how long a form keeps them, and its
+`retention_days` and `retention_months` columns hold its own.
 The package schedules `model:prune` for this, so the app's scheduler has to
 run; without it nothing is deleted.

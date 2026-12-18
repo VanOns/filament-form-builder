@@ -438,6 +438,7 @@ return [
     'retention' => [
         'label' => 'Keep submissions',
         'default' => 'Default (:retention)',
+        'days' => '{1} :count day|[0,*] :count days',
         'months' => '{1} :count month|[0,*] :count months',
         'forever' => 'forever',
         'helper' => 'Older submissions are deleted, with their files.',

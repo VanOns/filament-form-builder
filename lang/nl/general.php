@@ -438,6 +438,7 @@ return [
     'retention' => [
         'label' => 'Inzendingen bewaren',
         'default' => 'Standaard (:retention)',
+        'days' => '{1} :count dag|[0,*] :count dagen',
         'months' => '{1} :count maand|[0,*] :count maanden',
         'forever' => 'altijd',
         'helper' => 'Oudere inzendingen worden verwijderd, met hun bestanden.',
