@@ -84,7 +84,7 @@ config sets it for every panel.
   `QUEUE_CONNECTION=sync`, which runs them during the request.
 - **The scheduler**, `php artisan schedule:run` every minute. Every night it
   deletes the submissions older than
-  [their form keeps them](docs/usage/showing-answers.md#how-long-submissions-are-kept); without
+  [their form keeps them](https://github.com/VanOns/filament-form-builder/blob/main/docs/usage/showing-answers.md#how-long-submissions-are-kept); without
   it they stay.
 - **`php artisan filament:assets`** after every update of the package, which
   `filament:upgrade` does, so forms on the site load the current script and
@@ -92,14 +92,14 @@ config sets it for every panel.
 
 Everyone who can open the panel sees every form and submission until the app
 registers policies for them, see
-[Who sees what](docs/installation.md#who-sees-what).
+[Who sees what](https://github.com/VanOns/filament-form-builder/blob/main/docs/installation.md#who-sees-what).
 
 ### Showing a form
 
 `<x-render-form :form="$form" />` shows a form on a page. An editor picks one,
 for instance in a page block, with `FormSelect::make('form_id')` from
 `VanOns\FilamentFormBuilder\Filament\Forms\Components`. See
-[Showing a form](docs/usage/showing-a-form.md) for its view, its route and its
+[Showing a form](https://github.com/VanOns/filament-form-builder/blob/main/docs/usage/showing-a-form.md) for its view, its route and its
 middleware.
 
 ### A front end in React, Vue or Inertia
@@ -109,7 +109,7 @@ of your own uses the same rules through `resources/js/conditions.js`: hand it
 `$form->getFieldConditions()` and the answers so far, and `hiddenKeys()` says
 which fields to hide, exactly as the server reads them. `resources/js/honeypot.js`
 sets the spam traps the server expects from `$form->getHoneypot()`. See
-[In a front end of your own](docs/usage/conditional-fields.md#in-a-front-end-of-your-own) for the
+[In a front end of your own](https://github.com/VanOns/filament-form-builder/blob/main/docs/usage/conditional-fields.md#in-a-front-end-of-your-own) for the
 import alias and an Inertia example.
 
 ## Documentation
