@@ -28,6 +28,10 @@ export default function mergeTagPickerComponent() {
                 return
             }
 
+            // A modal traps focus in its window, so the search only takes typing from inside it.
+            const container = anchor.closest('.fi-modal-window') ?? document.body
+            container.append(this.$root)
+
             Object.assign(this, { anchor, insert, groups, icons, search: '', active: 0, position: null, isOpen: true })
 
             this.$nextTick(() => {
@@ -39,6 +43,9 @@ export default function mergeTagPickerComponent() {
         close() {
             this.isOpen = false
             this.anchor = null
+
+            // Out of the modal again, before Livewire renders it anew and drops what it does not know.
+            document.body.append(this.$root)
         },
 
         place() {
