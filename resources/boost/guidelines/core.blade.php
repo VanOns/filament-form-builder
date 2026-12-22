@@ -54,6 +54,7 @@ FormSelect::make('form_id')->required(); // e.g. in a page block; stores the for
 - A form type's `response()` replaces this when it returns something.
 - A custom `components/form` view keeps `<x-filament-form-builder::honeypot :form="$form" />` and, when `$form->hasSteps()`, `<x-filament-form-builder::steps :form="$form" />`. Forms get `ffb-*` classes; `styles` => `false` drops the package stylesheet.
 - A React/Vue/Inertia front end posts to the same route and uses `resources/js/conditions.js`, `steps.js` and `honeypot.js` from the package, fed with `$form->getFieldConditions()`, `$form->getStepKeys()` and `$form->getHoneypot()`. Without the honeypot fields the server rejects the form (error on `ffb_token`).
+- **Hand the front end only what it uses.** Never pass the whole `Form` to a page (`$form`, `$form->toArray()`, an API resource that falls back to `parent::toArray()`): `notifications` (recipients), `integrations` (webhook URLs, endpoints) and `settings` then end up in the page source for every visitor. Pick the keys instead, such as `id`, `title`, the fields, `getFieldConditions()`, `getStepKeys()` and `getHoneypot()`. Notifications and integrations run on the server and the front end never needs them.
 @endverbatim
 
 ### Form types
