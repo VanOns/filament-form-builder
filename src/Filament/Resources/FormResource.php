@@ -26,7 +26,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Livewire\Component as LivewireComponent;
 use VanOns\FilamentFormBuilder\Classes\EmailNotification;
 use VanOns\FilamentFormBuilder\Classes\FieldConditions;
@@ -35,6 +34,7 @@ use VanOns\FilamentFormBuilder\Classes\MappedField;
 use VanOns\FilamentFormBuilder\Classes\MergeTags;
 use VanOns\FilamentFormBuilder\Classes\Retention;
 use VanOns\FilamentFormBuilder\Classes\StepSettings;
+use VanOns\FilamentFormBuilder\Enums\RetentionOption;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\FormCanvas;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\IntegrationList;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\MergeTagEditor;
@@ -137,10 +137,10 @@ class FormResource extends Resource
                 Select::make('retention')
                     ->label(__('filament-form-builder::general.retention.label'))
                     ->placeholder(__('filament-form-builder::general.retention.default', ['retention' => static::describeRetention(Retention::fromConfig())]))
-                    ->formatStateUsing(fn (?FormModel $record): ?string => static::isOtherRetention($record) ? 'other' : $record?->retention)
+                    ->formatStateUsing(fn (?FormModel $record): ?string => static::isOtherRetention($record) ? RetentionOption::Other->value : $record?->retention)
                     ->options(fn (?FormModel $record): array => static::getRetentionOptions($record))
                     ->live()
-                    ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => $state === 'other'
+                    ->dehydrateStateUsing(fn (?string $state, Get $get): ?string => $state === RetentionOption::Other->value
                         ? Retention::days((int) $get('retention_other_days'))->getKey()
                         : $state)
                     ->helperText(__('filament-form-builder::general.retention.helper')),
@@ -151,7 +151,7 @@ class FormResource extends Resource
                     ->maxValue(65535)
                     ->required()
                     ->formatStateUsing(fn (?FormModel $record): ?int => $record?->retention_days ?: null)
-                    ->visible(fn (Get $get): bool => $get('retention') === 'other')
+                    ->visible(fn (Get $get): bool => $get('retention') === RetentionOption::Other->value)
                     ->dehydrated(false),
                 Group::make(function (Get $get, ?FormModel $record): array {
                     $type = static::getFormType($get, $record);
@@ -559,8 +559,8 @@ class FormResource extends Resource
 
         return $retentions
             ->mapWithKeys(fn (Retention $retention): array => [$retention->getKey() => $retention->getLabel()])
-            ->put('other', __('filament-form-builder::general.retention.other'))
-            ->put('forever', Str::ucfirst(static::describeRetention(null)))
+            ->put(RetentionOption::Other->value, RetentionOption::Other->getLabel())
+            ->put(RetentionOption::Forever->value, RetentionOption::Forever->getLabel())
             ->all();
     }
 

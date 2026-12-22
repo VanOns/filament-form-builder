@@ -18,6 +18,7 @@ use VanOns\FilamentFormBuilder\Classes\MergeTags;
 use VanOns\FilamentFormBuilder\Classes\Retention;
 use VanOns\FilamentFormBuilder\Classes\SubmissionPlaceholders;
 use VanOns\FilamentFormBuilder\Classes\SubmitNotification;
+use VanOns\FilamentFormBuilder\Enums\RetentionOption;
 use VanOns\FilamentFormBuilder\Enums\RetentionUnit;
 use VanOns\FilamentFormBuilder\Events\Form\FormCreated;
 use VanOns\FilamentFormBuilder\Events\Form\FormDeleted;
@@ -44,7 +45,7 @@ use VanOns\FilamentFormBuilder\Helpers\FormTypeHelper;
  * @property array<string, mixed> $settings
  * @property int|null $retention_days 0 keeps the submissions, null follows retention_months
  * @property int|null $retention_months 0 keeps the submissions, null follows the config when retention_days is null too; deprecated outside the panel's month options, set retention_days
- * @property string|null $retention a Retention key, "forever", or null to follow the config
+ * @property string|null $retention a Retention key, RetentionOption::Forever, or null to follow the config
  * @property array<int, array<string, mixed>>|null $submit_notifications
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -147,16 +148,16 @@ class Form extends Model
     {
         return Attribute::make(
             get: fn (): ?string => $this->hasOwnRetention()
-                ? Retention::from($this->retention_days, $this->retention_months)?->getKey() ?? 'forever'
+                ? Retention::from($this->retention_days, $this->retention_months)?->getKey() ?? RetentionOption::Forever->value
                 : null,
             set: function (?string $value): array {
-                $retention = filled($value) && $value !== 'forever' ? Retention::fromKey($value) : null;
+                $retention = filled($value) && $value !== RetentionOption::Forever->value ? Retention::fromKey($value) : null;
 
                 return [
                     'retention_days' => $retention?->unit === RetentionUnit::Days ? $retention->amount : null,
                     'retention_months' => match (true) {
                         $retention?->unit === RetentionUnit::Months => $retention->amount,
-                        $value === 'forever' => 0,
+                        $value === RetentionOption::Forever->value => 0,
                         default => null,
                     },
                 ];
