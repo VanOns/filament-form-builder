@@ -90,7 +90,7 @@ class FormSubmissionResource extends Resource
                 ReadStatus::filter(),
                 SelectFilter::make('form')
                     ->label(__('filament-form-builder::general.form_title'))
-                    ->relationship('form', 'title')
+                    ->relationship('form', 'title', fn (Builder $query): Builder => $query->scopes('forCurrentScope'))
                     ->searchable()
                     ->multiple()
                     ->preload(),

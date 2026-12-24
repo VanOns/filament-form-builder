@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Auth\User;
@@ -7,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Fixtures\PickFormPage;
+use VanOns\FilamentFormBuilder\Filament\Exporters\FormSubmissionExporter;
 use VanOns\FilamentFormBuilder\Filament\Forms\Components\FormSelect;
 use VanOns\FilamentFormBuilder\Filament\Resources\FormResource\Pages\CreateForm;
 use VanOns\FilamentFormBuilder\Filament\Resources\FormResource\Pages\ListForms;
@@ -48,6 +50,24 @@ it('only lists, counts and exports the submissions of the forms of the scope', f
 
     expect(FormSubmissionResource::getNavigationBadge())->toBe('1')
         ->and(FormSubmissionResource::getEloquentQuery()->pluck('id')->all())->toBe([$careers->id]);
+});
+
+it('only offers the forms of the scope to filter submissions by', function () {
+    Form::create(['title' => 'Contact', 'template' => 'custom']);
+    $careers = Form::create(['title' => 'Sollicitatie', 'template' => 'custom', 'scope' => 'careers']);
+
+    $filter = Livewire::test(ListFormSubmissions::class)->instance()->getTableFiltersForm()->getFlatFields()['form.values'];
+
+    expect($filter->getOptions())->toBe([$careers->id => 'Sollicitatie']);
+});
+
+it('only offers the answers to the forms of the scope to export', function () {
+    FormSubmission::create(['form_id' => Form::create(['title' => 'Contact', 'template' => 'custom'])->id, 'data' => ['bericht' => 'Hallo']]);
+    FormSubmission::create(['form_id' => Form::create(['title' => 'Sollicitatie', 'template' => 'custom', 'scope' => 'careers'])->id, 'data' => ['motivatie' => 'Graag']]);
+
+    $columns = array_map(fn (ExportColumn $column): string => $column->getName(), FormSubmissionExporter::getColumnsFor(null));
+
+    expect($columns)->toContain('data.motivatie')->not->toContain('data.bericht');
 });
 
 it('only offers the forms of the scope to pick', function () {
