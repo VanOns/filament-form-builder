@@ -8,7 +8,8 @@ adding it yourself and creating a pull request.
 ## v3.2
 
 Forms can now be kept apart per site, see [Several sites](docs/usage/several-sites.md). This is off by default. A new
-migration adds the nullable `forms.scope` column it uses. Publish and run it:
+migration adds the nullable `forms.scope` column it uses, and makes a title unique within its scope instead of across all
+forms. Publish and run it:
 
 ```bash
 php artisan vendor:publish --tag=filament-form-builder-migrations
@@ -16,7 +17,8 @@ php artisan migrate
 ```
 
 Until the app turns scopes on, the package does not use the column, so an app that skips the migration keeps working.
-An app that already added a `scope` column to `forms` itself keeps it: the migration skips it.
+An app that already added a `scope` column to `forms` itself keeps it: the migration then only changes the index on the
+titles.
 
 ## v2 to v3
 

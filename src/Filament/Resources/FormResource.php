@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Unique;
 use Livewire\Component as LivewireComponent;
 use VanOns\FilamentFormBuilder\Classes\EmailNotification;
 use VanOns\FilamentFormBuilder\Classes\FieldConditions;
@@ -174,7 +175,7 @@ class FormResource extends Resource
                 TextInput::make('title')
                     ->label(__('filament-form-builder::general.title'))
                     ->required()
-                    ->unique(ignoreRecord: true)
+                    ->unique(ignoreRecord: true, modifyRuleUsing: static::uniqueInScope(...))
                     ->columnSpan(fn (Get $get): int | string => $isFixed($get) ? 2 : 'full'),
                 Select::make('template')
                     ->required()
@@ -189,6 +190,16 @@ class FormResource extends Resource
                     ->dehydratedWhenHidden()
                     ->columnSpan(1),
             ])->columns(3);
+    }
+
+    /**
+     * Two sites can both have a form called "Contact".
+     */
+    protected static function uniqueInScope(Unique $rule): Unique
+    {
+        return FilamentFormBuilderPlugin::scopesEnabled()
+            ? $rule->where('scope', FilamentFormBuilderPlugin::currentScope())
+            : $rule;
     }
 
     public static function getCustomSection(): Section
@@ -422,7 +433,7 @@ class FormResource extends Resource
                         ->form([
                             TextInput::make('title')
                                 ->label(__('filament-form-builder::general.title'))
-                                ->unique()
+                                ->unique(modifyRuleUsing: static::uniqueInScope(...))
                                 ->required(),
                         ])
                         ->beforeReplicaSaved(function (FormModel $replica) {

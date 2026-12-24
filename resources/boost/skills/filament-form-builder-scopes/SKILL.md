@@ -19,7 +19,7 @@ it.
   their submissions (also those of deleted forms). `FormSelect` only offers those forms. A form created in the panel
   gets that scope. The export query is built in the panel, so it stays scoped on the queue.
 - Visitors are not affected: a page shows a form by its id, and the submit route stores submissions by form id.
-- Titles stay unique across all scopes (a database index).
+- A title is unique within its scope, so every site can have a form called "Contact".
 
 ## Setup
 
@@ -31,7 +31,8 @@ it.
    php artisan migrate
    ```
 
-   An app that added a `scope` column to `forms` itself keeps it: the package migration skips it.
+   An app that added a `scope` column to `forms` itself keeps it: the package migration then only
+   changes the index on the titles.
 
 2. Set the resolver in a service provider's `boot()`. Return the scope name, or `null` for the main site. Reuse what
    the app already knows (an enum, the current panel, the host), and make it give the same scope as anything else in

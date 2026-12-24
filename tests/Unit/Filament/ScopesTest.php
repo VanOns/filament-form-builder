@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
@@ -97,4 +98,32 @@ it('leaves the scope column alone when scopes are off', function () {
 
     expect(Form::query()->forScope('careers')->count())->toBe(2)
         ->and(collect(DB::getQueryLog())->pluck('query')->filter(fn (string $query): bool => preg_match('/[`"\'.]scope[`"\']/', $query) === 1))->toBeEmpty();
+});
+
+it('lets every site have a form with the same title', function () {
+    Form::create(['title' => 'Contact', 'template' => 'custom']);
+
+    $create = fn () => Livewire::test(CreateForm::class)
+        ->fillForm(['title' => 'Contact', 'submit_notifications.default.content' => '<p>Bedankt!</p>'])
+        ->call('create');
+
+    $create()->assertHasNoFormErrors();
+    $create()->assertHasFormErrors(['title' => 'unique']);
+
+    expect(Form::query()->where('title', 'Contact')->orderBy('id')->pluck('scope')->all())->toBe([null, 'careers']);
+});
+
+it('copies a form within its scope, under a title that is free there', function () {
+    Form::create(['title' => 'Contact', 'template' => 'custom']);
+    $form = Form::create(['title' => 'Sollicitatie', 'template' => 'custom', 'scope' => 'careers']);
+
+    Livewire::test(ListForms::class)
+        ->callAction(TestAction::make('replicate')->table($form), ['title' => 'Sollicitatie'])
+        ->assertHasFormErrors(['title' => 'unique']);
+
+    Livewire::test(ListForms::class)
+        ->callAction(TestAction::make('replicate')->table($form), ['title' => 'Contact'])
+        ->assertHasNoFormErrors();
+
+    expect(Form::query()->forCurrentScope()->orderBy('id')->pluck('title')->all())->toBe(['Sollicitatie', 'Contact']);
 });

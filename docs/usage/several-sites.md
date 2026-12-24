@@ -17,8 +17,8 @@ FilamentFormBuilderPlugin::resolveScopeUsing(
 
 Each panel then only lists, counts and exports the forms of its site and their submissions, and `FormSelect` only
 offers those forms. A form made in a panel belongs to the site of that panel; the name is kept in the `scope` column of
-`forms`, which comes with the normal migrations. Visitors are not affected, as a page shows a form by its id. Titles stay
-unique across all sites.
+`forms`, which comes with the normal migrations. Visitors are not affected, as a page shows a form by its id. A title
+is unique within its site, so every site can have a form called "Contact".
 
 A form created in code, such as in a seeder, gets no site by itself. Pass `scope` yourself, and query with
 `Form::query()->forScope('careers')` or `FormSubmission::query()->forScope('careers')`. In the panel,

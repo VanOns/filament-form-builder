@@ -36,7 +36,7 @@ What the app needs to run:
 
 ### Several sites (optional)
 
-For an app with several sites, each with its own panel (a main site and a careers site, say), whose forms must stay apart. Off by default; don't set it up unless the user asks for forms per site or panel. In a service provider's `boot()`, `FilamentFormBuilderPlugin::resolveScopeUsing(fn (Request $request): ?string => ...)` returns the site of the request (null for the main site). Each panel then only lists, picks (`FormSelect`), counts and exports the forms and submissions of its site, and a form made there gets that `scope`. The `scope` column comes with the normal migrations. Visitors are not affected: a form is shown by its id. Titles stay unique across all sites. For the full setup, load the `filament-form-builder-scopes` skill.
+For an app with several sites, each with its own panel (a main site and a careers site, say), whose forms must stay apart. Off by default; don't set it up unless the user asks for forms per site or panel. In a service provider's `boot()`, `FilamentFormBuilderPlugin::resolveScopeUsing(fn (Request $request): ?string => ...)` returns the site of the request (null for the main site). Each panel then only lists, picks (`FormSelect`), counts and exports the forms and submissions of its site, and a form made there gets that `scope`. The `scope` column comes with the normal migrations. Visitors are not affected: a form is shown by its id. A title is unique within its site. For the full setup, load the `filament-form-builder-scopes` skill.
 
 ### Showing a form
 
