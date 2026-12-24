@@ -13,6 +13,7 @@ use Filament\Schemas\Components\Component;
 use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use VanOns\FilamentFormBuilder\Filament\FormBuilder\Fields\FormField;
 use VanOns\FilamentFormBuilder\Filament\Resources\FormResource;
 use VanOns\FilamentFormBuilder\Filament\Resources\FormResource\Pages\CreateForm;
@@ -30,6 +31,11 @@ class FilamentFormBuilderPlugin implements Plugin
     protected static ?Closure $resolveRedirectUrlUsing = null;
 
     /**
+     * @var (Closure(Request): (string|null))|null
+     */
+    protected static ?Closure $scopeResolver = null;
+
+    /**
      * @var array<string, array{label: string|Closure, value: Closure, icon: string|BackedEnum}>
      */
     protected static array $customMergeTags = [];
@@ -42,6 +48,11 @@ class FilamentFormBuilderPlugin implements Plugin
      * @var array<string>|Closure|null
      */
     protected array | Closure | null $withoutFields = null;
+
+    /**
+     * @var array<string>|Closure|null
+     */
+    protected array | Closure | null $types = null;
 
     /**
      * @var array<Component>|Closure|null
@@ -116,6 +127,29 @@ class FilamentFormBuilderPlugin implements Plugin
     public function getWithoutFields(): array
     {
         return (array) value($this->withoutFields ?? config('filament-form-builder.without_fields', []));
+    }
+
+    /**
+     * The form types this panel offers, by their name in the `types` config;
+     * a form that already has another keeps it.
+     *
+     * @param  array<string>|Closure|null  $types
+     */
+    public function types(array | Closure | null $types): static
+    {
+        $this->types = $types;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string>|null
+     */
+    public function getTypes(): ?array
+    {
+        $types = value($this->types);
+
+        return $types === null ? null : (array) $types;
     }
 
     /**
@@ -239,6 +273,28 @@ class FilamentFormBuilderPlugin implements Plugin
     public static function forgetCustomMergeTags(): void
     {
         static::$customMergeTags = [];
+    }
+
+    /**
+     * Keeps the forms of several sites apart: each panel only lists, picks and
+     * counts the forms of the scope it gives, and its new forms get that scope.
+     * Null is the main site. Pass null to turn scopes off again.
+     *
+     * @param  (Closure(Request): (string|null))|null  $resolver
+     */
+    public static function resolveScopeUsing(?Closure $resolver): void
+    {
+        static::$scopeResolver = $resolver;
+    }
+
+    public static function scopesEnabled(): bool
+    {
+        return static::$scopeResolver !== null;
+    }
+
+    public static function currentScope(?Request $request = null): ?string
+    {
+        return static::$scopeResolver === null ? null : (static::$scopeResolver)($request ?? request());
     }
 
     public static function resolveRedirectUrl(mixed $stored, Form $form): ?string

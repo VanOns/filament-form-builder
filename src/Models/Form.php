@@ -4,6 +4,7 @@ namespace VanOns\FilamentFormBuilder\Models;
 
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -33,6 +34,7 @@ use VanOns\FilamentFormBuilder\Helpers\FormTypeHelper;
 
 /**
  * @property int $id
+ * @property string|null $scope
  * @property string $title
  * @property string|null $template
  * @property array<string, mixed> $custom
@@ -157,6 +159,34 @@ class Form extends Model
     public function submissions(): HasMany
     {
         return $this->hasMany(FormSubmission::class);
+    }
+
+    /**
+     * Does nothing when scopes are off.
+     *
+     * @param  Builder<Form>  $query
+     * @return Builder<Form>
+     */
+    public function scopeForScope(Builder $query, ?string $scope): Builder
+    {
+        if (! FilamentFormBuilderPlugin::scopesEnabled()) {
+            return $query;
+        }
+
+        $column = $query->qualifyColumn('scope');
+
+        return $scope === null ? $query->whereNull($column) : $query->where($column, $scope);
+    }
+
+    /**
+     * The scope of the current request; on the queue or in a command that is the main site, so use forScope() there.
+     *
+     * @param  Builder<Form>  $query
+     * @return Builder<Form>
+     */
+    public function scopeForCurrentScope(Builder $query): Builder
+    {
+        return $this->scopeForScope($query, FilamentFormBuilderPlugin::currentScope());
     }
 
     public function getType(): FormType

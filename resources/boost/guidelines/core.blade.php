@@ -20,6 +20,7 @@ return $panel->plugin(
         ->navigationGroup('Website')        // false for none, true (default) for the package's own
         ->exportAction(false)               // the queued CSV/Excel export, on by default
         ->withoutFields(['phone'])          // out of the palette, by their name in `fields`
+        ->types(['custom', 'application'])  // the form types this panel offers; null (default) for all
 );
 </code-snippet>
 @endverbatim
@@ -32,6 +33,10 @@ What the app needs to run:
 - **`php artisan filament:assets` after every package update** (`filament:upgrade` does it).
 - **Policies.** The package has none, so everyone with panel access sees every form and submission. Register `Gate::policy(Form::class, ...)` and `Gate::policy(FormSubmission::class, ...)` in a service provider.
 - **For the export:** database notifications on the panel (`->databaseNotifications()`) and the `notifications`, `exports` and `job_batches` tables (`php artisan make:notifications-table`, `php artisan vendor:publish --tag=filament-actions-migrations`).
+
+### Several sites (optional)
+
+For an app with several sites, each with its own panel (a main site and a careers site, say), whose forms must stay apart. Off by default; don't set it up unless the user asks for forms per site or panel. In a service provider's `boot()`, `FilamentFormBuilderPlugin::resolveScopeUsing(fn (Request $request): ?string => ...)` returns the site of the request (null for the main site). Each panel then only lists, picks (`FormSelect`), counts and exports the forms and submissions of its site, and a form made there gets that `scope`. The `scope` column comes with the normal migrations. Visitors are not affected: a form is shown by its id. A title is unique within its site. For the full setup, load the `filament-form-builder-scopes` skill.
 
 ### Showing a form
 
@@ -127,5 +132,6 @@ An integration extends `VanOns\FilamentFormBuilder\Classes\Integration` and is l
 - Uploads are kept in the submission's `files` column on `uploads.disk` (`local`), served through signed links valid for `uploads.link_days`.
 - `validate_steps` only matters for forms in steps (`StepField`). A Precognition request to a type that does not validate steps gets a 403, and step checks have their own limit of 60 a minute per visitor.
 - OR groups in the submissions filter need `payload.max_nesting_depth` of 13 in `config/livewire.php` (default 10).
+- With scopes on, set `scope` yourself on a `Form` created in code (seeders): only the panel's create page fills it in. Query with `Form::query()->forScope($scope)` / `FormSubmission::query()->forScope($scope)`, or `forCurrentScope()` in the panel (a form picker of your own); on the queue `forCurrentScope()` gives the main site. Do not add a global scope to the models.
 - `$form->getType()` gives the form type instance and `$form->getFields()` the fields. A submission keeps the raw answers in `data` (uploads in `files`); `$submission->getValues()` gives them as shown (choice labels, file links, after `formatValues()`), `getFormattedData()` as text without the empty ones.
 @endverbatim
