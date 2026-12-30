@@ -194,6 +194,7 @@ class FormSubmissionExporter extends Exporter
         $model = static::$model;
 
         return $model::query()
+            ->scopes('forCurrentScope')
             ->get(['data', 'files'])
             ->flatMap(fn (FormSubmission $submission): array => [
                 ...array_keys($submission->data ?? []),

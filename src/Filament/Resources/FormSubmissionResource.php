@@ -29,6 +29,7 @@ class FormSubmissionResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->scopes('forCurrentScope')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ])->with(['form' => fn (Relation $query) => $query->withoutGlobalScope(SoftDeletingScope::class)]);
@@ -51,7 +52,7 @@ class FormSubmissionResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $unread = FormSubmission::query()->whereNull('read_at')->count();
+        $unread = FormSubmission::query()->scopes('forCurrentScope')->whereNull('read_at')->count();
 
         return $unread > 0 ? (string) $unread : null;
     }
@@ -89,7 +90,7 @@ class FormSubmissionResource extends Resource
                 ReadStatus::filter(),
                 SelectFilter::make('form')
                     ->label(__('filament-form-builder::general.form_title'))
-                    ->relationship('form', 'title')
+                    ->relationship('form', 'title', fn (Builder $query): Builder => $query->scopes('forCurrentScope'))
                     ->searchable()
                     ->multiple()
                     ->preload(),
@@ -140,7 +141,7 @@ class FormSubmissionResource extends Resource
     {
         $query->whereHas('form', fn (Builder $form): Builder => $form->where('title', 'like', "%{$search}%"));
 
-        foreach (Form::query()->get() as $form) {
+        foreach (Form::query()->scopes('forCurrentScope')->get() as $form) {
             $matches = FormSubmission::query()->withoutGlobalScopes();
             $form->getType()->searchSubmissions($matches, $search);
 

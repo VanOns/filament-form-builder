@@ -26,6 +26,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\Rules\Unique;
 use Livewire\Component as LivewireComponent;
 use VanOns\FilamentFormBuilder\Classes\EmailNotification;
 use VanOns\FilamentFormBuilder\Classes\FieldConditions;
@@ -166,7 +167,7 @@ class FormResource extends Resource
 
     public static function getGeneralSection(): Section
     {
-        $types = FormTypeHelper::options();
+        $types = FormTypeHelper::panelOptions();
         $fixedTypes = array_diff_key($types, [FormTypeHelper::CUSTOM => true]);
         $hasCustom = isset($types[FormTypeHelper::CUSTOM]);
         // Most forms are built on the canvas, so a type from code sits behind a switch.
@@ -186,20 +187,31 @@ class FormResource extends Resource
                 TextInput::make('title')
                     ->label(__('filament-form-builder::general.title'))
                     ->required()
-                    ->unique(ignoreRecord: true)
+                    ->unique(ignoreRecord: true, modifyRuleUsing: static::uniqueInScope(...))
                     ->columnSpan(fn (Get $get): int | string => $isFixed($get) ? 2 : 'full'),
                 Select::make('template')
                     ->required()
                     ->label(__('filament-form-builder::general.type'))
                     ->searchable()
                     ->selectablePlaceholder(false)
-                    ->options(fn (Get $get): array => $hasCustom && $isFixed($get) ? $fixedTypes : $types)
+                    ->options(fn (Get $get, ?FormModel $record): array => ($hasCustom && $isFixed($get) ? $fixedTypes : $types)
+                        + array_intersect_key(FormTypeHelper::options(), [(string) $record?->template => true]))
                     ->default($hasCustom ? FormTypeHelper::CUSTOM : null)
                     ->live()
                     ->visible($isFixed)
                     ->dehydratedWhenHidden()
                     ->columnSpan(1),
             ])->columns(3);
+    }
+
+    /**
+     * Two sites can both have a form called "Contact".
+     */
+    protected static function uniqueInScope(Unique $rule): Unique
+    {
+        return FilamentFormBuilderPlugin::scopesEnabled()
+            ? $rule->where('scope', FilamentFormBuilderPlugin::currentScope())
+            : $rule;
     }
 
     public static function getCustomSection(): Section
@@ -380,7 +392,7 @@ class FormResource extends Resource
                     ->formatStateUsing(fn (?string $state): ?string => FormTypeHelper::options()[$state] ?? $state)
                     ->label(__('filament-form-builder::general.type'))
                     // Most forms are built on the canvas; the type only tells something where there are others.
-                    ->visible(count(FormTypeHelper::options()) > 1)
+                    ->visible(count(FormTypeHelper::panelOptions()) > 1)
                     ->toggleable(),
                 ViewColumn::make('submissions_count')
                     ->label(__('filament-form-builder::general.submissions'))
@@ -412,7 +424,7 @@ class FormResource extends Resource
             ->filters([
                 SelectFilter::make('template')
                     ->label(__('filament-form-builder::general.type'))
-                    ->options(FormTypeHelper::options())
+                    ->options(FormTypeHelper::panelOptions())
                     ->multiple()
                     ->searchable(),
                 TrashedFilter::make(),
@@ -433,7 +445,7 @@ class FormResource extends Resource
                         ->form([
                             TextInput::make('title')
                                 ->label(__('filament-form-builder::general.title'))
-                                ->unique()
+                                ->unique(modifyRuleUsing: static::uniqueInScope(...))
                                 ->required(),
                         ])
                         ->beforeReplicaSaved(function (FormModel $replica) {
@@ -489,6 +501,7 @@ class FormResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->scopes('forCurrentScope')
             ->withoutGlobalScopes([
                 SoftDeletingScope::class,
             ]);

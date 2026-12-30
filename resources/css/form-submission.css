@@ -454,7 +454,7 @@
     content: none;
 }
 
-.ffb-merge-tag-line .fi-input-wrp-content-ctn > div {
+.ffb-merge-tag-line div:has(> .fi-fo-rich-editor-toolbar) {
     display: flex;
     flex-direction: row-reverse;
 }
